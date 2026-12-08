@@ -548,26 +548,30 @@
 
         <!-- TAB 3: Thai AI TTS, Audio Mixer, Compliance Guard & Caption Copy -->
         <div id="rtab-audio" class="hidden space-y-3">
-          <!-- Built-in Thai AI Voiceover (Web Speech TTS) -->
+          <!-- Built-in Thai AI Voiceover (Real MP3 + Online Thai TTS + Gemini Studio) -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <h2 class="text-xs font-bold">🗣️ พากย์เสียง AI ภาษาไทยในตัวเว็บ (ฟรี)</h2>
+              <h2 class="text-xs font-bold">🗣️ พากย์เสียง AI ภาษาไทย (มีเสียงจริงในตัว!)</h2>
               <button type="button" onclick="speakActiveScenePreview()"
                 class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
-                🔊 ลองฟัง
+                🔊 ลองฟังเสียงไทย
               </button>
             </div>
 
+            <div id="tts-status-note" class="px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--success)]">
+              ✓ ตอนตัวอย่างมีเสียงพากย์ไทย Neural แยกตัวละครฝังมาให้พร้อมเล่นและส่งออก MP4 ทันที
+            </div>
+
             <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-              <span>พากย์เสียงไทยอัตโนมัติตามฉากตอนกดเล่น</span>
+              <span>เปิดเสียงพากย์ไทยอัตโนมัติตอนกดเล่นคลิป</span>
               <input id="tts-enabled" type="checkbox" checked onchange="updateGlobal('ttsEnabled', this.checked)" />
             </label>
 
             <div class="grid grid-cols-2 gap-2">
               <label class="text-xs space-y-1">
-                <span class="text-[var(--muted-foreground)]">เสียงภาษาไทย (แนะนำ Edge)</span>
+                <span class="text-[var(--muted-foreground)]">เสียงภาษาไทย (สำหรับข้อความใหม่)</span>
                 <select id="tts-voice-select" onchange="updateGlobal('ttsVoiceURI', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
-                  <option value="">อัตโนมัติ (th-TH)</option>
+                  <option value="__online_th__">🌐 เสียงไทยออนไลน์ (ใช้ได้ทุกเครื่อง)</option>
                 </select>
               </label>
               <label class="text-xs space-y-1">
@@ -576,16 +580,27 @@
               </label>
             </div>
 
-            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1.5">
-              <div>💡 <strong>ทิปส่งออกไฟล์ MP4 พร้อมเสียงพากย์:</strong> พากย์ TTS ในเบราว์เซอร์ใช้ฟังพรีวิวสดทันที (เบราว์เซอร์ล็อกไม่ให้อัดเสียงระบบตรงๆ) หากต้องการฝังเสียงพากย์ลง MP4 เลือกได้ 2 วิธี:</div>
+            <!-- Optional Gemini Studio AI Voiceover (Real WAV -> Baked into MP4) -->
+            <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="text-xs font-semibold">✨ เจนเสียงพากย์ไทย AI ใหม่ (Gemini Studio — ฝังลง MP4 จริง)</div>
+              <input id="gemini-api-key" type="password" placeholder="วาง Gemini API Key (เก็บเฉพาะในเครื่องคุณ)"
+                onchange="localStorage.setItem('tcs_gemini_key', this.value.trim())"
+                class="w-full px-2.5 py-1.5 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs" />
               <div class="flex flex-wrap gap-1.5">
-                <button type="button" onclick="toggleSceneMicRecord()" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer hover:border-[var(--primary)]">
-                  🎙️ อัดเสียงไมค์ทีละฉาก (ลง MP4 เลย)
+                <button id="btn-gen-gemini-scene" type="button" onclick="generateGeminiVoiceForScene()"
+                  class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer hover:opacity-90">
+                  🎙️ เจนเสียงไทยฉากนี้
                 </button>
-                <button type="button" onclick="exportWindowsEdgeTtsJson()" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer hover:border-[var(--primary)]">
-                  ⚡ ส่งออก JSON รัน Edge-TTS บน Windows
+                <button id="btn-gen-gemini-all" type="button" onclick="generateGeminiVoiceAllScenes()"
+                  class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
+                  ✨ เจนเสียงไทยครบทุกฉาก
+                </button>
+                <button type="button" onclick="exportWindowsEdgeTtsJson()"
+                  class="px-2.5 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-medium cursor-pointer hover:border-[var(--primary)]">
+                  ⚡ ส่งออก JSON (Edge-TTS ฟรี)
                 </button>
               </div>
+              <div id="gemini-tts-status" class="hidden text-xs text-[var(--muted-foreground)]"></div>
             </div>
           </div>
 
@@ -709,6 +724,7 @@
             speaker: 'ตูน', speakerColor: '#facc15',
             imageUrl: './assets/drama_ep01/01_toon_hallway.jpg',
             mediaName: 'EP1_01_ตูนหน้าห้อง302.jpg',
+            audioUrl: './assets/audio/drama_ep01_01.mp3',
             text: 'เดี๋ยวนะลุง… ห้อง 302 เดือนละ 900 จริงดิ?!\nทำไมมันถูกกว่าค่ากาแฟผมอีกอะ!',
             subtext: '(ไฟทางเดินกะพริบ... แป๊บๆ)',
             textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
@@ -720,6 +736,7 @@
             speaker: 'ลุงมั่น', speakerColor: '#38bdf8',
             imageUrl: './assets/drama_ep01/02_uncle_man.jpg',
             mediaName: 'EP1_02_ลุงมั่นยิ้มแปลกๆ.jpg',
+            audioUrl: './assets/audio/drama_ep01_02.mp3',
             text: 'จริงสิไอ้หนุ่ม แถมฟรีน้ำไฟด้วยนะ…\nแต่ห้องนี้เปลี่ยนคนเช่ามา 19 คนแล้ว',
             subtext: '(ลุงยิ้มมุมปากแบบใจดี... แต่เย็นยะเยือก)',
             textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
@@ -730,7 +747,8 @@
             role: 'SETUP', duration: 5.5,
             speaker: 'ตูน', speakerColor: '#facc15',
             imageUrl: './assets/drama_ep01/01_toon_hallway.jpg',
-            mediaName: 'EP1_01_ตูนหน้าห้อง302.jpg',
+            mediaName: 'EP1_03_ตูนปากเก่ง.jpg',
+            audioUrl: './assets/audio/drama_ep01_03.mp3',
             text: '19 คน?! เพราะผีดุเหรอลุง?\nไม่เป็นไร ผมงกกว่าผี เอาเลยครับ!',
             subtext: 'สายประหยัดไม่เคยกลัวอะไรนอกจากสิ้นเดือน',
             textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
@@ -741,7 +759,8 @@
             role: 'PROOF', duration: 6.5,
             speaker: 'ลุงมั่น', speakerColor: '#38bdf8',
             imageUrl: './assets/drama_ep01/02_uncle_man.jpg',
-            mediaName: 'EP1_02_ลุงมั่นยิ้มแปลกๆ.jpg',
+            mediaName: 'EP1_04_ลุงมั่นบอกกฎ.jpg',
+            audioUrl: './assets/audio/drama_ep01_04.mp3',
             text: 'งั้นจำกฎไว้ข้อเดียว…\n"ห้ามถอดรองเท้าเบี้ยวหน้าห้องน้ำเด็ดขาด"',
             subtext: 'เขาเป็นคนเจ้าระเบียบมากนะไอ้หนุ่ม...',
             textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
@@ -753,6 +772,7 @@
             speaker: 'พี่แหวว', speakerColor: '#fb7185',
             imageUrl: './assets/ep01/scene_05_room.jpg',
             mediaName: 'EP1_05_พื้นห้องมืดตี2.jpg',
+            audioUrl: './assets/audio/drama_ep01_05.mp3',
             text: 'ตี 02:15 น. ... "น้องตูน…\nรองเท้าแตะข้างซ้าย… วางเบี้ยวไป 3 เซนนะ"',
             subtext: '(เสียงกระซิบดังมาจากข้างเตียง...)',
             textStyle: 'drama_dialogue', textPos: 'center', fontSize: 40,
@@ -764,6 +784,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_01_door.jpg',
             mediaName: 'EP1_06_ประตูห้อง302.jpg',
+            audioUrl: './assets/audio/drama_ep01_06.mp3',
             text: 'คืนแรกก็โดนทักซะแล้ว…\nตูนจะจัดรองเท้า หรือวิ่งหนี?',
             subtext: 'โปรดติดตาม EP.2 • กดติดตามไว้เลย!',
             textStyle: 'horror_blood', textPos: 'center', fontSize: 40,
@@ -785,6 +806,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_01_door.jpg',
             mediaName: 'EP02_01_ประตูห้อง4.jpg',
+            audioUrl: './assets/audio/horror_ep02_01.mp3',
             text: 'อย่าเช่าห้องที่ค่าเช่าถูกผิดปกติ…\nโดยเฉพาะห้องที่มีกระจกติดหน้าประตู',
             subtext: 'หอพักเก่าซอยลึก ย่านใจกลางกรุงเทพฯ',
             textStyle: 'horror_blood', textPos: 'top', fontSize: 42,
@@ -796,6 +818,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_02_alley.jpg',
             mediaName: 'EP02_02_ซอยหอพักเก่า.jpg',
+            audioUrl: './assets/audio/horror_ep02_02.mp3',
             text: 'นักศึกษาปี 1 ย้ายเข้าห้องหมายเลข 4\nชั้นบนสุดของตึกเก่า 4 ชั้น',
             subtext: 'เพราะราคาถูกกว่าหอข้างๆ เกือบครึ่ง',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -807,6 +830,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_03_clock.jpg',
             mediaName: 'EP02_03_เสียงฝีเท้าเที่ยงคืน.jpg',
+            audioUrl: './assets/audio/horror_ep02_03.mp3',
             text: 'ทุกคืนเวลาเที่ยงคืนตรง… ตึก… ตึก… ตึก…\nมีเสียงคนเดินลากเท้าวนไปมาบนเพดาน',
             subtext: 'เหมือนคนเดินหาอะไรสักอย่างอยู่ชั้นบน',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -818,6 +842,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_04_porch.jpg',
             mediaName: 'EP02_04_ถามคนดูแลหอ.jpg',
+            audioUrl: './assets/audio/horror_ep02_04.mp3',
             text: 'เขาทนไม่ไหวเลยเดินลงไปฟ้องคนดูแลหอ\nว่าคนชั้น 5 เดินเสียงดังรบกวนทุกคืน',
             subtext: 'คนดูแลหอหน้าซีดลงทันทีแล้วตอบเบาๆ ว่า…',
             textStyle: 'horror_cinema', textPos: 'top', fontSize: 40,
@@ -829,6 +854,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#fb7185',
             imageUrl: './assets/ep01/scene_05_room.jpg',
             mediaName: 'EP02_05_ฝ้าเพดานแง้ม.jpg',
+            audioUrl: './assets/audio/horror_ep02_05.mp3',
             text: '"ตึกนี้มีแค่ 4 ชั้นนะน้อง… ไม่มีชั้น 5"\nคืนนั้นเขาแหงนมองฝ้าเพดานในห้องตัวเอง',
             subtext: 'ช่องเซอร์วิสบนฝ้า… แง้มออกกว้างกว่าเมื่อเช้า!',
             textStyle: 'horror_blood', textPos: 'center', fontSize: 40,
@@ -840,6 +866,7 @@
             speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
             imageUrl: './assets/ep01/scene_06_house.jpg',
             mediaName: 'EP02_06_ปิดคลิปชวนคุย.jpg',
+            audioUrl: './assets/audio/horror_ep02_06.mp3',
             text: 'คืนนี้ถ้าได้ยินเสียงเดินบนเพดาน…\nลองนับดูนะ ว่าตึกคุณมีกี่ชั้น?',
             subtext: 'ใครเคยอยู่หอพักเก่าแล้วเจอเรื่องแปลก คอมเมนต์เลย!',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -860,6 +887,7 @@
             role: 'HOOK', duration: 6.0,
             imageUrl: './assets/ep01/scene_01_door.jpg',
             mediaName: 'EP01_01_ประตูไม้ตี3.jpg',
+            audioUrl: './assets/audio/horror_ep01_01.mp3',
             text: 'คนโบราณเตือนไว้…\nถ้าตี 3 มีเสียงเคาะประตู 3 ครั้ง',
             subtext: 'ห้ามขานรับ และห้ามเปิดเด็ดขาด!',
             textStyle: 'horror_blood', textPos: 'top', fontSize: 44,
@@ -870,6 +898,7 @@
             role: 'SETUP', duration: 11.0,
             imageUrl: './assets/ep01/scene_02_alley.jpg',
             mediaName: 'EP01_02_ซอยไม้หลังฝนตก.jpg',
+            audioUrl: './assets/audio/horror_ep01_02.mp3',
             text: 'ซอยไม้เก่าชานเมือง คืนวันโกน\nฝนเพิ่งหยุดตกจนเงียบสงัด',
             subtext: 'ชายคนหนึ่งพักอยู่บ้านเช่าเพียงลำพัง',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -880,6 +909,7 @@
             role: 'SETUP', duration: 11.0,
             imageUrl: './assets/ep01/scene_03_clock.jpg',
             mediaName: 'EP01_03_นาฬิกาตี3.jpg',
+            audioUrl: './assets/audio/horror_ep01_03.mp3',
             text: '03:00 น. เป๊ะ… ก๊อก… ก๊อก… ก๊อก…\nพร้อมเสียงเรียกชื่อเขาเบาๆ',
             subtext: 'น้ำเสียงคุ้นเคย… เหมือนคนรู้จักที่หน้าห้อง',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -890,6 +920,7 @@
             role: 'PROOF', duration: 12.0,
             imageUrl: './assets/ep01/scene_04_porch.jpg',
             mediaName: 'EP01_04_รอยเท้าหน้าประตู.jpg',
+            audioUrl: './assets/audio/horror_ep01_04.mp3',
             text: 'หน้าประตูว่างเปล่า ไม่มีใครเลย\nแต่พื้นไม้กลับมีรอยเท้าเปียกโคลน',
             subtext: 'เดินมาหยุดนิ่งอยู่ตรงหน้าประตูห้อง',
             textStyle: 'horror_cinema', textPos: 'top', fontSize: 40,
@@ -900,6 +931,7 @@
             role: 'TWIST', duration: 11.0,
             imageUrl: './assets/ep01/scene_05_room.jpg',
             mediaName: 'EP01_05_หักมุมรอยเท้าในห้อง.jpg',
+            audioUrl: './assets/audio/horror_ep01_05.mp3',
             text: 'เขาก้มมองในห้อง… รอยเท้าเปียกนั้น\nไม่ได้หันหน้าเข้ามาในห้อง',
             subtext: 'แต่มันเดิน "ออกจากในห้อง" ไปที่ประตู!',
             textStyle: 'horror_blood', textPos: 'center', fontSize: 42,
@@ -910,6 +942,7 @@
             role: 'OUTRO', duration: 7.0,
             imageUrl: './assets/ep01/scene_06_house.jpg',
             mediaName: 'EP01_06_เรือนไม้กลางหมอก.jpg',
+            audioUrl: './assets/audio/horror_ep01_06.mp3',
             text: 'ถ้าคืนนี้ตี 3 มีเสียงเรียกชื่อคุณ…\nแน่ใจไหมว่ามันอยู่ข้างนอก?',
             subtext: 'คอมเมนต์จังหวัดคุณไว้ เดี๋ยวเล่าตำนานแถวบ้านให้ฟัง',
             textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
@@ -1224,15 +1257,35 @@
       refreshUI();
       renderCurrentFrame();
 
-      // Asynchronously load preset images if defined
+      // Asynchronously load preset images & pre-rendered Thai Neural MP3 voiceovers
       const loadJobs = state.scenes.map(async sc => {
-        if (!sc.imageUrl) return;
-        try {
-          const img = await loadImageElement(sc.imageUrl);
-          sc.mediaType = 'image';
-          sc.mediaEl = img;
-        } catch (err) {
-          console.warn('Could not load preset image:', sc.imageUrl, err);
+        if (sc.imageUrl) {
+          try {
+            const img = await loadImageElement(sc.imageUrl);
+            sc.mediaType = 'image';
+            sc.mediaEl = img;
+          } catch (err) {
+            console.warn('Could not load preset image:', sc.imageUrl, err);
+          }
+        }
+        if (sc.audioUrl) {
+          try {
+            const aud = new Audio(sc.audioUrl);
+            aud.crossOrigin = 'anonymous';
+            aud.preload = 'auto';
+            aud.onloadedmetadata = () => {
+              if (aud.duration && isFinite(aud.duration) && aud.duration > 0.8) {
+                sc.duration = Math.min(16, Math.max(2.5, Math.round((aud.duration + 0.55) * 2) / 2));
+                updateScrubberBounds();
+                renderTimelineBars();
+                renderSceneList();
+                syncEditorFromActiveScene();
+              }
+            };
+            sc.voiceAudio = aud;
+          } catch (err) {
+            console.warn('Could not load preset Thai audio:', sc.audioUrl, err);
+          }
         }
       });
       await Promise.all(loadJobs);
@@ -1567,6 +1620,13 @@
           sc.mediaEl.onseeked = () => renderCurrentFrame();
         }
       }
+      if (key === 'text' && sc.audioUrl) {
+        if (sc.voiceAudio) {
+          try { sc.voiceAudio.pause(); } catch (e) {}
+        }
+        sc.voiceAudio = null;
+        sc.audioUrl = null;
+      }
       if (key === 'text' || key === 'subtext' || key === 'role') {
         renderSceneList();
         runComplianceCheck();
@@ -1599,28 +1659,50 @@
     }
 
     // =========================================================================
-    // BUILT-IN THAI AI VOICEOVER (Web Speech TTS) + PER-SCENE MIC RECORDER
+    // BUILT-IN THAI AI VOICEOVER (Real MP3 + Online Thai TTS + Gemini Studio)
     // =========================================================================
+    let activeOnlineTtsAudio = null;
+
     function initThaiTtsVoices() {
-      if (typeof window.speechSynthesis === 'undefined') return;
+      // Restore saved Gemini API key from localStorage if present
+      const savedKey = localStorage.getItem('tcs_gemini_key') || '';
+      const keyInp = document.getElementById('gemini-api-key');
+      if (keyInp && savedKey) keyInp.value = savedKey;
+
       const populate = () => {
         const sel = document.getElementById('tts-voice-select');
         if (!sel) return;
-        const voices = window.speechSynthesis.getVoices() || [];
+        const voices = (typeof window.speechSynthesis !== 'undefined' ? window.speechSynthesis.getVoices() : []) || [];
         const thaiVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('th'));
-        const currentVal = state.ttsVoiceURI || '';
-        sel.innerHTML = '<option value="">อัตโนมัติ (th-TH)</option>' +
-          thaiVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
-        if (currentVal && thaiVoices.some(v => v.voiceURI === currentVal)) {
+        const currentVal = state.ttsVoiceURI || '__online_th__';
+
+        let opts = '<option value="__online_th__">🌐 เสียงไทยออนไลน์ (ใช้ได้ทุกเครื่อง/Chrome)</option>';
+        if (thaiVoices.length) {
+          opts += thaiVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}">🗣️ ${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+        }
+        sel.innerHTML = opts;
+        if (thaiVoices.length && (!state.ttsVoiceURI || state.ttsVoiceURI === '')) {
+          state.ttsVoiceURI = thaiVoices[0].voiceURI;
+          sel.value = state.ttsVoiceURI;
+        } else if (currentVal && (currentVal === '__online_th__' || thaiVoices.some(v => v.voiceURI === currentVal))) {
           sel.value = currentVal;
+        } else {
+          state.ttsVoiceURI = '__online_th__';
+          sel.value = '__online_th__';
         }
       };
       populate();
-      window.speechSynthesis.onvoiceschanged = populate;
+      if (typeof window.speechSynthesis !== 'undefined') {
+        window.speechSynthesis.onvoiceschanged = populate;
+      }
     }
 
     function stopThaiTts() {
       lastSpokenSceneId = null;
+      if (activeOnlineTtsAudio) {
+        try { activeOnlineTtsAudio.pause(); } catch (e) {}
+        activeOnlineTtsAudio = null;
+      }
       if (typeof window.speechSynthesis !== 'undefined') {
         try { window.speechSynthesis.cancel(); } catch (e) {}
       }
@@ -1628,17 +1710,39 @@
 
     function getSpeakerTtsProfile(speaker) {
       const sp = (speaker || '').trim();
-      if (sp === 'ตูน') return { rateMul: 1.08, pitch: 1.12, preferFemale: false };
-      if (sp === 'ลุงมั่น') return { rateMul: 0.88, pitch: 0.72, preferFemale: false };
-      if (sp === 'พี่แหวว') return { rateMul: 0.84, pitch: 0.82, preferFemale: true };
-      return { rateMul: 0.96, pitch: 0.94, preferFemale: false };
+      if (sp === 'ตูน') return { rateMul: 1.08, pitch: 1.12, preferFemale: false, geminiVoice: 'Puck', geminiStyle: 'Speak in natural lively Thai like a nervous witty young Thai man' };
+      if (sp === 'ลุงมั่น') return { rateMul: 0.88, pitch: 0.72, preferFemale: false, geminiVoice: 'Charon', geminiStyle: 'Speak in slow deep eerily calm Thai like an old mysterious Thai landlord' };
+      if (sp === 'พี่แหวว') return { rateMul: 0.84, pitch: 0.82, preferFemale: true, geminiVoice: 'Aoede', geminiStyle: 'Speak in slow whispering eerie yet slightly strict Thai female ghost voice' };
+      return { rateMul: 0.96, pitch: 0.94, preferFemale: false, geminiVoice: 'Fenrir', geminiStyle: 'Speak in dramatic suspenseful Thai horror storyteller voice' };
+    }
+
+    function playOnlineThaiTts(rawText) {
+      const clean = rawText.replace(/\n+/g, ' ').trim().slice(0, 180);
+      if (!clean) return;
+      if (activeOnlineTtsAudio) {
+        try { activeOnlineTtsAudio.pause(); } catch (e) {}
+      }
+      const url = `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=th&q=${encodeURIComponent(clean)}`;
+      const aud = new Audio(url);
+      aud.playbackRate = Math.min(1.4, Math.max(0.75, state.ttsRate || 1.0));
+      activeOnlineTtsAudio = aud;
+      aud.play().catch(err => console.warn('Online Thai TTS play notice:', err));
     }
 
     function speakSceneTts(scene) {
-      if (!scene || typeof window.speechSynthesis === 'undefined') return;
+      if (!scene) return;
       const rawText = (scene.text || '').replace(/\n+/g, ' ').trim();
       if (!rawText) return;
-      try { window.speechSynthesis.cancel(); } catch (e) {}
+      stopThaiTts();
+
+      const voices = (typeof window.speechSynthesis !== 'undefined' ? window.speechSynthesis.getVoices() : []) || [];
+      const thaiVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('th'));
+
+      // If user chose Online Thai TTS OR browser has zero local Thai voices -> use Online Thai TTS!
+      if (state.ttsVoiceURI === '__online_th__' || thaiVoices.length === 0 || typeof window.speechSynthesis === 'undefined') {
+        playOnlineThaiTts(rawText);
+        return;
+      }
 
       const utter = new SpeechSynthesisUtterance(rawText);
       utter.lang = 'th-TH';
@@ -1646,10 +1750,8 @@
       utter.rate = Math.min(1.6, Math.max(0.6, (state.ttsRate || 1.0) * prof.rateMul));
       utter.pitch = prof.pitch;
 
-      const voices = window.speechSynthesis.getVoices() || [];
-      const thaiVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('th'));
       let chosen = thaiVoices.find(v => v.voiceURI === state.ttsVoiceURI);
-      if (!chosen && thaiVoices.length) {
+      if (!chosen) {
         if (prof.preferFemale) {
           chosen = thaiVoices.find(v => /premwadee|kanya|female|หญิง/i.test(v.name)) || thaiVoices[0];
         } else {
@@ -1663,18 +1765,134 @@
     function speakActiveScenePreview() {
       const sc = getActiveScene();
       if (!sc) return;
+      stopThaiTts();
       if (sc.voiceAudio) {
         try {
           sc.voiceAudio.currentTime = 0;
-          sc.voiceAudio.play().catch(() => {});
+          sc.voiceAudio.play().catch(() => speakSceneTts(sc));
           return;
         } catch (e) {}
       }
-      if (typeof window.speechSynthesis === 'undefined') {
-        alert('เบราว์เซอร์นี้ไม่รองรับ Web Speech API แนะนำเปิดใน Microsoft Edge หรือ Google Chrome ครับ');
+      speakSceneTts(sc);
+    }
+
+    function pcm16ToWavBlob(base64Pcm, sampleRate = 24000) {
+      const bin = atob(base64Pcm);
+      const pcmBytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) pcmBytes[i] = bin.charCodeAt(i);
+      const buffer = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(buffer);
+      const writeStr = (off, str) => { for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i)); };
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeStr(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(buffer, 44).set(pcmBytes);
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function fetchGeminiTtsAudio(sc, apiKey) {
+      const prof = getSpeakerTtsProfile(sc.speaker);
+      const text = (sc.text || '').replace(/\n+/g, ' ').trim();
+      if (!text) return null;
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-lite-tts:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text, speechMetadata: { style: prof.geminiStyle } }] }],
+          generationConfig: {
+            responseModalities: ['AUDIO'],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: prof.geminiVoice } } }
+          }
+        })
+      });
+      if (!res.ok) {
+        const errTxt = await res.text();
+        throw new Error(`Gemini TTS (${res.status}): ${errTxt.slice(0, 160)}`);
+      }
+      const data = await res.json();
+      const inline = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (!inline || !inline.data) throw new Error('ไม่พบข้อมูลเสียงจากการตอบกลับของ Gemini');
+
+      let blob;
+      if ((inline.mimeType || '').toLowerCase().includes('wav')) {
+        const bin = atob(inline.data);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes], { type: 'audio/wav' });
+      } else {
+        blob = pcm16ToWavBlob(inline.data, 24000);
+      }
+
+      const url = URL.createObjectURL(blob);
+      const aud = new Audio(url);
+      aud.crossOrigin = 'anonymous';
+      await new Promise(resolve => {
+        aud.onloadedmetadata = () => resolve();
+        aud.onerror = () => resolve();
+        setTimeout(resolve, 1500);
+      });
+      if (aud.duration && isFinite(aud.duration) && aud.duration > 0.8) {
+        sc.duration = Math.min(16, Math.max(2.5, Math.round((aud.duration + 0.55) * 2) / 2));
+      }
+      sc.voiceAudio = aud;
+      return aud;
+    }
+
+    async function generateGeminiVoiceForScene() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      const apiKey = (document.getElementById('gemini-api-key')?.value || '').trim();
+      const statusEl = document.getElementById('gemini-tts-status');
+      if (!apiKey) {
+        alert('กรุณาวาง Gemini API Key ก่อนครับ (หรือใช้เสียงพากย์ไทยฟรีที่ฝังไว้ในตอนตัวอย่าง / ส่งออก JSON ไปรัน Edge-TTS ฟรีได้ทันที)');
         return;
       }
-      speakSceneTts(sc);
+      localStorage.setItem('tcs_gemini_key', apiKey);
+      if (statusEl) {
+        statusEl.textContent = '⏳ กำลังเจนเสียงพากย์ไทย Gemini Studio...';
+        statusEl.classList.remove('hidden');
+      }
+      try {
+        const aud = await fetchGeminiTtsAudio(sc, apiKey);
+        refreshUI();
+        if (statusEl) statusEl.textContent = '✓ เจนเสียงพากย์ไทยฉากนี้สำเร็จ! (พร้อมฝังลง MP4)';
+        if (aud) aud.play().catch(() => {});
+      } catch (err) {
+        if (statusEl) statusEl.textContent = '❌ ' + err.message;
+      }
+    }
+
+    async function generateGeminiVoiceAllScenes() {
+      const apiKey = (document.getElementById('gemini-api-key')?.value || '').trim();
+      const statusEl = document.getElementById('gemini-tts-status');
+      if (!apiKey) {
+        alert('กรุณาวาง Gemini API Key ก่อนครับ');
+        return;
+      }
+      localStorage.setItem('tcs_gemini_key', apiKey);
+      if (statusEl) statusEl.classList.remove('hidden');
+      for (let i = 0; i < state.scenes.length; i++) {
+        if (statusEl) statusEl.textContent = `⏳ กำลังเจนเสียงไทยฉากที่ ${i + 1}/${state.scenes.length}...`;
+        try {
+          await fetchGeminiTtsAudio(state.scenes[i], apiKey);
+        } catch (err) {
+          if (statusEl) statusEl.textContent = `❌ ฉาก ${i + 1}: ${err.message}`;
+          return;
+        }
+      }
+      refreshUI();
+      if (statusEl) statusEl.textContent = `✓ เจนเสียงพากย์ไทยครบทั้ง ${state.scenes.length} ฉากแล้ว! กดส่งออกคลิปได้เลย`;
     }
 
     async function toggleSceneMicRecord() {
@@ -2169,18 +2387,25 @@
           }
         }
 
-        // Sync per-scene recorded mic voiceover (works in both Preview & Export!)
+        // Sync per-scene Thai AI voiceover or recorded mic voice (works in both Preview & Export!)
         if (sc.voiceAudio) {
           const va = sc.voiceAudio;
-          if (playing && idx === targetIdx && info) {
-            if (info.localTime < (va.duration || 999)) {
+          const allowVoice = !sc.audioUrl || state.ttsEnabled;
+          if (playing && allowVoice && idx === targetIdx && info) {
+            const maxDur = (va.duration && isFinite(va.duration)) ? va.duration : 999;
+            if (info.localTime < maxDur - 0.08) {
               if (Math.abs(va.currentTime - info.localTime) > 0.35) {
                 try { va.currentTime = info.localTime; } catch (e) {}
               }
-              if (va.paused) va.play().catch(() => {});
+              if (va.paused && !va.ended) va.play().catch(() => {});
+            } else {
+              if (!va.paused) va.pause();
             }
           } else {
             if (!va.paused) va.pause();
+            if (idx !== targetIdx && va.currentTime > 0) {
+              try { va.currentTime = 0; } catch (e) {}
+            }
           }
         }
       });

@@ -19,8 +19,8 @@ if %errorlevel% neq 0 (
     winget install -e --id Gyan.FFmpeg
 )
 
-echo [1/3] ตรวจสอบและติดตั้งไลบรารี edge-tts + Pillow...
-python -m pip install --quiet --upgrade edge-tts Pillow
+echo [1/3] ตรวจสอบและติดตั้งไลบรารี edge-tts + gTTS + Pillow...
+python -m pip install --quiet --upgrade edge-tts gTTS Pillow
 
 echo.
 echo เลือกสัดส่วนที่ต้องการเรนเดอร์:

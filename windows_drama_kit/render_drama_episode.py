@@ -200,16 +200,35 @@ def render_overlay_png(out_path: Path, width: int, height: int, badge: str, spea
 
 
 async def synthesize_voice_mp3(text: str, out_mp3: Path, voice_cfg: dict):
-    """Synthesize Thai speech with Edge-TTS (free Microsoft Neural Voices)."""
-    if edge_tts is None:
-        raise RuntimeError("ไม่พบไลบรารี edge-tts กรุณารัน: pip install edge-tts")
-    communicate = edge_tts.Communicate(
-        text=text.replace("\n", " "),
-        voice=voice_cfg.get("voice", "th-TH-NiwatNeural"),
-        rate=voice_cfg.get("rate", "+0%"),
-        pitch=voice_cfg.get("pitch", "+0Hz"),
-    )
-    await communicate.save(str(out_mp3))
+    """Synthesize Thai speech with Edge-TTS (with automatic gTTS Thai fallback)."""
+    clean_text = text.replace("\n", " ").strip()
+    if edge_tts is not None:
+        try:
+            communicate = edge_tts.Communicate(
+                text=clean_text,
+                voice=voice_cfg.get("voice", "th-TH-NiwatNeural"),
+                rate=voice_cfg.get("rate", "+0%"),
+                pitch=voice_cfg.get("pitch", "+0Hz"),
+            )
+            await communicate.save(str(out_mp3))
+            if out_mp3.exists() and out_mp3.stat().st_size > 1000:
+                return
+        except Exception as exc:
+            print(f"    [WARN] Edge-TTS ({voice_cfg.get('voice')}) ไม่ตอบสนอง ({exc}) -> สลับใช้เสียงสำรองอัตโนมัติ")
+            # Try NiwatNeural fallback first before gTTS
+            if voice_cfg.get("voice") != "th-TH-NiwatNeural":
+                try:
+                    from gtts import gTTS
+                    gTTS(text=clean_text, lang="th", slow=True).save(str(out_mp3))
+                    return
+                except Exception:
+                    pass
+    try:
+        from gtts import gTTS
+        gTTS(text=clean_text, lang="th").save(str(out_mp3))
+        return
+    except ImportError:
+        raise RuntimeError("ไม่พบไลบรารี edge-tts หรือ gTTS กรุณารัน: pip install edge-tts gTTS")
 
 
 def probe_duration(media_path: Path) -> float:
@@ -250,7 +269,7 @@ def build_scene_clip(
     duration = float(scene.get("duration", 4.5))
     has_audio = False
 
-    if use_tts and spoken.strip() and edge_tts is not None:
+    if use_tts and spoken.strip():
         print(f"  [Scene {scene_idx+1}] กำลังพากย์เสียงตัวละคร '{speaker or 'ผู้บรรยาย'}'...")
         asyncio.run(synthesize_voice_mp3(spoken, audio_mp3, v_cfg))
         tts_dur = probe_duration(audio_mp3)
