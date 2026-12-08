@@ -1,0 +1,20 @@
+{
+  "name": "tiktok-clip-studio",
+  "version": "1.0.0",
+  "description": "TikTok Shop Clip Studio — สตูดิโอเว็บตัดต่อและประกอบคลิปสั้น 9:16 สำหรับปักตะกร้า TikTok Shop",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve ."
+  },
+  "keywords": [
+    "tiktok",
+    "tiktok-shop",
+    "video-editor",
+    "short-video",
+    "affiliate",
+    "9x16"
+  ],
+  "author": "takearich999-design",
+  "license": "MIT"
+}

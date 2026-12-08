@@ -1,0 +1,2255 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TikTok Shop Clip Studio — สตูดิโอทำคลิปปักตะกร้า 9:16</title>
+  <meta name="description" content="โปรแกรมตัดต่อและประกอบคลิปสั้นแนวตั้ง 9:16 สำหรับขายของปักตะกร้า TikTok Shop พร้อม Safe Zone, ป้ายชี้ตะกร้า, ตรวจคำต้องห้าม และส่งออกวิดีโอได้ทันที" />
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #0b0f17;
+      --content: #131926;
+      --card: #182032;
+      --border: #28344d;
+      --foreground: #f1f5f9;
+      --muted-foreground: #94a3b8;
+      --primary: #f59e0b;
+      --primary-foreground: #09090b;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
+      --chart-1: #f59e0b;
+      --chart-2: #38bdf8;
+      --chart-3: #34d399;
+      --chart-4: #f43f5e;
+      --chart-5: #a78bfa;
+      --chart-6: #fb923c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, -apple-system, sans-serif;
+    }
+    .stage-shadow {
+      box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.45);
+    }
+    .thin-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: transparent; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    input[type="range"] { accent-color: var(--primary); }
+    .scene-active {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <div id="app" class="flex flex-col min-h-screen">
+    <!-- Top Header Bar -->
+    <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-5 py-2.5">
+      <div class="max-w-[1600px] mx-auto flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center font-bold text-sm shrink-0">
+            9:16
+          </div>
+          <div class="min-w-0">
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">TikTok Shop Clip Studio</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">ประกอบคลิปสั้นปักตะกร้า • Safe Zone • ตรวจกฎ TikTok Shop</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Compliance Status Pill -->
+          <button id="btn-compliance-pill" type="button" onclick="openComplianceJump()"
+            class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer">
+            <span id="compliance-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
+            <span id="compliance-label">ผ่านกฎ TikTok Shop</span>
+          </button>
+
+          <!-- Save / Load Project -->
+          <button id="btn-save-project" type="button" onclick="saveProjectJson()"
+            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+            บันทึกโปรเจกต์
+          </button>
+          <label class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+            เปิดโปรเจกต์
+            <input id="input-load-project" type="file" accept=".json" class="hidden" onchange="loadProjectJson(event)" />
+          </label>
+
+          <!-- Export Primary CTA -->
+          <button id="btn-export-top" type="button" onclick="startExportVideo()"
+            class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            <span id="export-top-icon">⬇</span>
+            <span id="export-top-label">ส่งออกคลิป 9:16</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Mobile Section Switcher (< lg) -->
+    <nav class="lg:hidden sticky top-[57px] z-20 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 overflow-x-auto whitespace-nowrap flex gap-1.5">
+      <button type="button" data-mob-tab="preview" onclick="setMobileTab('preview')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">พรีวิว &amp; ส่งออก</button>
+      <button type="button" data-mob-tab="scenes" onclick="setMobileTab('scenes')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ฉาก &amp; มีเดีย</button>
+      <button type="button" data-mob-tab="editor" onclick="setMobileTab('editor')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ข้อความ &amp; ตะกร้า</button>
+      <button type="button" data-mob-tab="tools" onclick="setMobileTab('tools')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">เทมเพลต &amp; เสียง</button>
+    </nav>
+
+    <!-- Main 3-Column Studio Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- LEFT COLUMN: Storyboard Scenes & Media Upload (lg:col-span-3) -->
+      <section id="panel-scenes" class="mob-panel hidden lg:flex flex-col gap-3 lg:col-span-3">
+        <!-- Quick Media Dropzone -->
+        <div id="dropzone" class="bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-3.5 text-center transition">
+          <div class="text-xs font-semibold mb-1">เพิ่มรูปสินค้า หรือ คลิปวิดีโอ</div>
+          <p class="text-xs text-[var(--muted-foreground)] mb-2.5">ลากไฟล์มาวาง หรือกดเลือก (JPG, PNG, MP4, WebM)</p>
+          <div class="flex flex-wrap justify-center gap-2">
+            <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90 transition">
+              + เพิ่มไฟล์เข้าฉากใหม่
+              <input id="input-add-media" type="file" accept="image/*,video/*" multiple class="hidden" onchange="handleAddMediaFiles(event)" />
+            </label>
+            <button type="button" onclick="addBlankDemoScene()"
+              class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+              + ฉากข้อความ/กราฟิก
+            </button>
+          </div>
+        </div>
+
+        <!-- Scene List -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex flex-col gap-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wide">ลำดับฉาก (Storyboard)</h2>
+              <p class="text-xs text-[var(--muted-foreground)]"><span id="scene-count">0</span> ฉาก • รวม <span id="total-duration-text" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0.0</span> วิ</p>
+            </div>
+            <button type="button" onclick="loadTemplatePreset('dog_treats')"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="รีเซ็ตตัวอย่าง 4 ฉากขายดี">
+              รีเซ็ตตัวอย่าง
+            </button>
+          </div>
+
+          <div id="scene-list" class="flex flex-col gap-2 max-h-[520px] overflow-y-auto thin-scroll pr-0.5"></div>
+        </div>
+
+        <!-- Quick Niche Templates -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปขายดี (1 คลิก)</h2>
+          <p class="text-xs text-[var(--muted-foreground)]">สร้างโครงสร้าง Hook ➔ รีวิว ➔ พิสูจน์ ➔ ปักตะกร้า (ปลอดคำต้องห้าม)</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+            <button type="button" onclick="loadTemplatePreset('dog_treats')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Hook น้องหมาชอบมาก ➔ เทสจริง ➔ ตะกร้าเหลือง</div>
+            </button>
+            <button type="button" onclick="loadTemplatePreset('home_gadget')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🏠 ของใช้แก้ปัญหาในบ้าน (16 วิ)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ขยี้ปัญหา ➔ ใช้จริงเปรียบเทียบ ➔ กดตะกร้า</div>
+            </button>
+            <button type="button" onclick="loadTemplatePreset('food_snack')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🍪 ขนม/อาหารแพ็กสดใหม่ (14 วิ)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ซูมเนื้อกรอบน่ากิน ➔ แพ็กใหม่ทุกวัน ➔ ตะกร้า</div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CENTER COLUMN: Live 9:16 Canvas Preview + Transport + Export (lg:col-span-5) -->
+      <section id="panel-preview" class="mob-panel flex flex-col items-center gap-3 lg:col-span-5">
+        <!-- Preview Top Controls -->
+        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
+            <input id="toggle-safezone" type="checkbox" checked onchange="renderCurrentFrame()" class="rounded" />
+            <span>แสดงกรอบ TikTok Safe Zone</span>
+          </label>
+          <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
+            <span id="active-scene-badge" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-medium text-[var(--foreground)]">ฉาก 1/4</span>
+            <span id="time-readout" class="font-mono tabular-nums text-[var(--foreground)]">0.0 / 15.0s</span>
+          </div>
+        </div>
+
+        <!-- 9:16 Stage Wrapper -->
+        <div class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black">
+          <canvas id="preview-canvas" width="720" height="1280" class="w-full h-full block"></canvas>
+
+          <!-- Exporting Overlay -->
+          <div id="export-overlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white z-20">
+            <div class="text-sm font-bold mb-1">กำลังเรนเดอร์คลิป 9:16...</div>
+            <div id="export-status-detail" class="text-xs text-white/80 mb-3">กำลังบันทึกภาพและเสียงแบบเรียลไทม์</div>
+            <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mb-2">
+              <div id="export-progress-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div id="export-percent" class="text-xs font-mono tabular-nums mb-4">0%</div>
+            <button type="button" onclick="cancelExport()" class="px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-medium cursor-pointer">
+              ยกเลิกการส่งออก
+            </button>
+          </div>
+        </div>
+
+        <!-- Playback & Scrubber Bar -->
+        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center gap-2">
+            <button id="btn-play-toggle" type="button" onclick="togglePlayback()"
+              class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold min-w-[84px] hover:opacity-90 transition cursor-pointer">
+              ▶ เล่นคลิป
+            </button>
+            <button type="button" onclick="seekToTime(0)"
+              class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="กลับจุดเริ่มต้น">
+              ⏮
+            </button>
+            <input id="timeline-scrubber" type="range" min="0" max="15" step="0.05" value="0" oninput="onScrubTimeline(this.value)"
+              class="flex-1 min-w-0 cursor-pointer" />
+          </div>
+
+          <!-- Visual Scene Timeline Strip -->
+          <div id="timeline-bars" class="flex w-full h-6 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--content)] gap-0.5 p-0.5"></div>
+        </div>
+
+        <!-- Export Settings & Result Box -->
+        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold">ตั้งค่าส่งออกวิดีโอ (Export)</div>
+            <span id="codec-support-badge" class="text-xs text-[var(--muted-foreground)] font-mono">ตรวจจับ Codec...</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">ความละเอียด</span>
+              <select id="export-resolution" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="720x1280" selected>720×1280 (HD เร็ว/ชัด)</option>
+                <option value="1080x1920">1080×1920 (Full HD 9:16)</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">คุณภาพบิตเรต</span>
+              <select id="export-bitrate" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="5000000" selected>สูง (5 Mbps - แนะนำ)</option>
+                <option value="8000000">คมชัดพิเศษ (8 Mbps)</option>
+                <option value="3000000">ไฟล์เบา (3 Mbps)</option>
+              </select>
+            </label>
+          </div>
+          <button id="btn-export-main" type="button" onclick="startExportVideo()"
+            class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
+            ⬇ เรนเดอร์และดาวน์โหลดคลิป 9:16 (ซ่อนกรอบ Safe Zone อัตโนมัติ)
+          </button>
+
+          <!-- Exported File Download Card -->
+          <div id="export-result-box" class="hidden p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-[var(--success)]">✓ เรนเดอร์สำเร็จพร้อมลง TikTok!</span>
+              <span id="export-file-meta" class="text-xs font-mono text-[var(--muted-foreground)]"></span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <a id="export-download-link" download="tiktok_shop_clip_9x16.mp4"
+                class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold inline-block">
+                บันทึกไฟล์วิดีโอ
+              </a>
+              <button type="button" onclick="previewExportedVideo()"
+                class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-medium cursor-pointer">
+                เปิดดูไฟล์ที่ส่งออก
+              </button>
+            </div>
+            <video id="export-preview-player" controls playsinline class="hidden w-full max-h-[280px] rounded-lg bg-black mt-1"></video>
+            <p id="export-webm-hint" class="hidden text-xs text-[var(--muted-foreground)] leading-relaxed">
+              หมายเหตุ: เบราว์เซอร์นี้บันทึกเป็นไฟล์ <code class="font-mono">.webm</code> ซึ่งอัปโหลดลง TikTok Web / CapCut ได้เลย หรือแปลงเป็น MP4 ด้วยคำสั่ง <code class="font-mono">ffmpeg -i clip.webm -c:v libx264 -c:a aac clip.mp4</code>
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: Scene Editor, Basket CTA, Audio, Compliance & Caption (lg:col-span-4) -->
+      <section id="panel-editor" class="mob-panel hidden lg:flex flex-col gap-3 lg:col-span-4">
+        <!-- Right Panel Sub-Tabs -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1 grid grid-cols-3 gap-1">
+          <button type="button" data-rtab="scene" onclick="setRightTab('scene')" class="rtab-btn py-1.5 rounded-lg text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">แต่งฉากนี้</button>
+          <button type="button" data-rtab="cta" onclick="setRightTab('cta')" class="rtab-btn py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">ป้ายตะกร้า</button>
+          <button type="button" data-rtab="audio" onclick="setRightTab('audio')" class="rtab-btn py-1.5 rounded-lg text-xs font-medium text-[var(--muted-foreground)] cursor-pointer">เสียง &amp; กฎ</button>
+        </div>
+
+        <!-- TAB 1: Active Scene Inspector -->
+        <div id="rtab-scene" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]">
+            <h2 class="text-xs font-bold">ตั้งค่าฉากที่เลือก (<span id="editor-scene-title">ฉากที่ 1</span>)</h2>
+            <label class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer hover:opacity-90">
+              เปลี่ยนรูป/คลิปฉากนี้
+              <input id="input-replace-media" type="file" accept="image/*,video/*" class="hidden" onchange="handleReplaceSceneMedia(event)" />
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">บทบาทฉาก</span>
+              <select id="ed-role" onchange="updateActiveScene('role', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="HOOK">🔥 HOOK (หยุดนิ้ว 3 วิแรก)</option>
+                <option value="DEMO">✨ DEMO (รีวิว/ใช้จริง)</option>
+                <option value="PROOF">✅ PROOF (จุดเด่น/ผลลัพธ์)</option>
+                <option value="CTA">🛒 CTA (ปิดการขายปักตะกร้า)</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">ความยาวฉาก: <strong id="ed-dur-val" class="font-mono">3.5 วิ</strong></span>
+              <input id="ed-duration" type="range" min="1.5" max="12" step="0.5" value="3.5" oninput="updateActiveScene('duration', parseFloat(this.value))" class="w-full mt-1.5" />
+            </label>
+          </div>
+
+          <!-- Video Trim Controls (only shown when scene media is a video) -->
+          <div id="ed-video-trim-box" class="hidden p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold">ตัดช่วงวิดีโอ (Trim)</span>
+              <span id="ed-trim-info" class="font-mono text-[var(--muted-foreground)]">เริ่ม 0.0 วิ</span>
+            </div>
+            <input id="ed-trim-start" type="range" min="0" max="30" step="0.1" value="0" oninput="updateActiveScene('trimStart', parseFloat(this.value))" class="w-full" />
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input id="ed-video-muted" type="checkbox" onchange="updateActiveScene('videoMuted', this.checked)" />
+              <span>ปิดเสียงต้นฉบับของคลิปนี้ (ใช้เฉพาะเสียงเพลง/เสียงพากย์)</span>
+            </label>
+          </div>
+
+          <!-- Hook / Subtitle Text -->
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="ed-text" class="text-xs font-semibold">ข้อความพาดหัว / ซับไตเติลบนจอ</label>
+              <span class="text-xs text-[var(--muted-foreground)]">เว้นบรรทัดได้ (Enter)</span>
+            </div>
+            <textarea id="ed-text" rows="2" oninput="updateActiveScene('text', this.value)" placeholder="พิมพ์ข้อความดึงดูดสายตา เช่น หมาที่บ้านกินยาก ต้องลองตัวนี้!"
+              class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
+            <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรองสั้นๆ (ไม่บังคับ) เช่น เนื้อแท้ หอมมาก แพ็กใหม่ทุกวัน"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
+          </div>
+
+          <!-- Text Styling Grid -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">สไตล์ป้ายข้อความ</span>
+              <select id="ed-text-style" onchange="updateActiveScene('textStyle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="yellow_black">🟨 ป้ายเหลือง-ตัวดำ (ไวรัล)</option>
+                <option value="red_white">🟥 ป้ายแดง-ตัวขาว (เร่งด่วน)</option>
+                <option value="white_outline">⬜ ตัวขาวขอบดำ (คลีน)</option>
+                <option value="glass_dark">⬛ แถบกระจกดำ (พรีเมียม)</option>
+                <option value="lime_pop">🟩 ป้ายเขียวมิ้นต์-ดำ (สดใส)</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">ตำแหน่งข้อความ</span>
+              <select id="ed-text-pos" onchange="updateActiveScene('textPos', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="top">ด้านบน (Hook Zone ปลอดภัย)</option>
+                <option value="center">กลางจอ (เน้นคำโต)</option>
+                <option value="lower">ด้านล่างเหนือตะกร้า (ซับไตเติล)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">ขนาดตัวอักษร: <strong id="ed-fontsize-val" class="font-mono">46</strong></span>
+              <input id="ed-font-size" type="range" min="28" max="68" step="2" value="46" oninput="updateActiveScene('fontSize', parseInt(this.value, 10))" class="w-full mt-1.5" />
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">การเคลื่อนไหวภาพ</span>
+              <select id="ed-motion" onchange="updateActiveScene('motion', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="zoom_in">🔍 ซูมเข้าช้าๆ (Ken Burns)</option>
+                <option value="zoom_out">🔎 ซูมออกเปิดมุมกว้าง</option>
+                <option value="pan_right">➡ เลื่อนภาพซ้ายไปขวา</option>
+                <option value="punch">⚡ กระตุกซูมเปิดฉาก (Punch)</option>
+                <option value="static">⏸ ภาพนิ่ง</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">การจัดวางภาพ 9:16</span>
+              <select id="ed-fit" onchange="updateActiveScene('fitMode', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="cover">เต็มจอ 9:16 (Cover)</option>
+                <option value="contain_blur">พอดีภาพ + พื้นหลังเบลอ</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">โทนสี &amp; ทรานซิชัน</span>
+              <select id="ed-filter" onchange="updateActiveScene('filter', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="none">สีต้นฉบับ</option>
+                <option value="vibrant">สีสดใส (สินค้าเด่น)</option>
+                <option value="warm">โทนอุ่นละมุน (อาหาร/ขนม)</option>
+                <option value="crisp">คมชัดคอนทราสต์สูง</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="text-xs space-y-1 block">
+            <span class="text-[var(--muted-foreground)]">เอฟเฟกต์เปลี่ยนฉากเข้า (Transition In)</span>
+            <select id="ed-transition" onchange="updateActiveScene('transition', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+              <option value="fade">เฟดนุ่มนวล (Crossfade)</option>
+              <option value="cut">ตัดฉับไว (Hard Cut — จังหวะ TikTok)</option>
+              <option value="flash">แฟลชขาวกระแทกตา (Flash)</option>
+              <option value="slide_up">สไลด์เลื่อนขึ้น (Slide Up)</option>
+            </select>
+          </label>
+        </div>
+
+        <!-- TAB 2: TikTok Basket CTA & Branding Overlay -->
+        <div id="rtab-cta" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
+          <div class="pb-2 border-b border-[var(--border)]">
+            <h2 class="text-xs font-bold">ป้ายชี้ตะกร้าเหลือง (Basket CTA Overlay)</h2>
+            <p class="text-xs text-[var(--muted-foreground)]">วางในตำแหน่งปลอดภัยเหนือปุ่มตะกร้าซ้ายล่างของ TikTok</p>
+          </div>
+
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+            <span>เปิดใช้ป้ายชี้ตะกร้าแอนิเมชัน</span>
+            <input id="cta-enabled" type="checkbox" checked onchange="updateGlobal('ctaEnabled', this.checked)" />
+          </label>
+
+          <label class="text-xs space-y-1 block">
+            <span class="text-[var(--muted-foreground)]">ข้อความป้ายชี้ตะกร้า (ห้ามใส่ราคา)</span>
+            <input id="cta-text" type="text" value="พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇" oninput="updateGlobal('ctaText', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
+          </label>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="applyCtaPreset('พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇')" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:border-[var(--primary)] cursor-pointer">พิกัดของแท้</button>
+            <button type="button" onclick="applyCtaPreset('เช็กโปรและสีที่มี กดดูในตะกร้า 👇')" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:border-[var(--primary)] cursor-pointer">เช็กโปรในตะกร้า</button>
+            <button type="button" onclick="applyCtaPreset('รีบกดก่อนหมด กดตะกร้าเหลือง 👇')" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:border-[var(--primary)] cursor-pointer">รีบกดก่อนหมด</button>
+            <button type="button" onclick="applyCtaPreset('ของดีบอกต่อ จิ้มตะกร้าซ้ายล่าง 🛒')" class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:border-[var(--primary)] cursor-pointer">ของดีบอกต่อ</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">แสดงป้ายตอนไหน</span>
+              <select id="cta-timing" onchange="updateGlobal('ctaTiming', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="always">ตลอดทั้งคลิป</option>
+                <option value="last_half" selected>ครึ่งหลัง &amp; ฉาก CTA</option>
+                <option value="cta_only">เฉพาะฉากที่เป็น CTA</option>
+              </select>
+            </label>
+            <label class="text-xs space-y-1">
+              <span class="text-[var(--muted-foreground)]">สีป้ายตะกร้า</span>
+              <select id="cta-theme" onchange="updateGlobal('ctaTheme', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="tiktok_yellow" selected>🟨 เหลือง-ส้ม TikTok Shop</option>
+                <option value="tiktok_rose">🟥 ชมพูแดง TikTok</option>
+                <option value="dark_gold">⬛ ดำขอบทอง พรีเมียม</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="pt-2 border-t border-[var(--border)] space-y-2">
+            <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
+              <span>แสดงป้ายเครดิต/จุดขายมุมบนซ้าย</span>
+              <input id="badge-enabled" type="checkbox" checked onchange="updateGlobal('topBadgeEnabled', this.checked)" />
+            </label>
+            <input id="badge-text" type="text" value="รีวิวจากของจริง • ส่งไวจากไทย" oninput="updateGlobal('topBadgeText', this.value)"
+              class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
+          </div>
+
+          <!-- Progress Bar at top of video -->
+          <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer pt-1">
+            <span>แถบความคืบหน้าคลิป (ช่วยดึงดูดให้ดูจบ)</span>
+            <input id="progress-bar-enabled" type="checkbox" checked onchange="updateGlobal('progressBarEnabled', this.checked)" />
+          </label>
+        </div>
+
+        <!-- TAB 3: Audio, Compliance Guard & Caption Copy -->
+        <div id="rtab-audio" class="hidden space-y-3">
+          <!-- Audio Controls -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+            <h2 class="text-xs font-bold">🎵 เพลงประกอบ / เสียงพากย์</h2>
+            <div class="flex flex-wrap gap-2">
+              <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">
+                + อัปโหลดเพลง/เสียงพากย์ (MP3/WAV)
+                <input id="input-audio-file" type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)" />
+              </label>
+              <button id="btn-clear-audio" type="button" onclick="clearAudioTrack()" class="hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer">
+                ลบไฟล์เสียง
+              </button>
+            </div>
+            <div id="audio-file-name" class="text-xs text-[var(--muted-foreground)]">ยังไม่ได้เลือกไฟล์เสียง (ใช้บีตสังเคราะห์หรือเสียงจากคลิปได้)</div>
+
+            <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <span>เปิดบีตจังหวะขายของอัตโนมัติ (ไม่มีลิขสิทธิ์)</span>
+              <input id="toggle-synth-beat" type="checkbox" checked onchange="updateGlobal('synthBeatEnabled', this.checked)" />
+            </label>
+
+            <label class="text-xs space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">ระดับเสียงเพลง/บีต: <strong id="audio-vol-val" class="font-mono">60%</strong></span>
+              <input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.6" oninput="updateGlobal('audioVolume', parseFloat(this.value))" class="w-full" />
+            </label>
+          </div>
+
+          <!-- TikTok Shop Compliance Checker -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold">🛡️ ตัวตรวจกฎ TikTok Shop (เรียลไทม์)</h2>
+              <span id="compliance-score-badge" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--content)] text-[var(--success)]">ปลอดภัย 100%</span>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">ตรวจจับตัวเลขราคา/สกุลเงิน, คำเคลมเกินจริง และคำชวนออกนอกแอป</p>
+            <div id="compliance-issues-list" class="space-y-1.5 text-xs"></div>
+          </div>
+
+          <!-- Ready-to-Post Caption & Hashtags -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold">📝 แคปชัน &amp; แฮชแท็กพร้อมโพสต์</h2>
+              <button type="button" onclick="copyCaption()" id="btn-copy-caption"
+                class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer">
+                คัดลอก
+              </button>
+            </div>
+            <textarea id="post-caption" rows="4" oninput="runComplianceCheck()"
+              class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed"></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & DATA MODEL
+    // =========================================================================
+    const state = {
+      scenes: [],
+      activeSceneId: null,
+      currentTime: 0,
+      isPlaying: false,
+      isExporting: false,
+      ctaEnabled: true,
+      ctaText: 'พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇',
+      ctaTiming: 'last_half',
+      ctaTheme: 'tiktok_yellow',
+      topBadgeEnabled: true,
+      topBadgeText: 'รีวิวจากของจริง • ส่งไวจากไทย',
+      progressBarEnabled: true,
+      synthBeatEnabled: true,
+      audioVolume: 0.6,
+      bgmAudio: null,
+      bgmFileName: '',
+      caption: ''
+    };
+
+    let rafId = null;
+    let lastFrameTs = 0;
+    let exportCancelRequested = false;
+    let activeRecorder = null;
+    let exportBlobUrl = null;
+    let audioCtx = null;
+    let synthBeatTimer = null;
+    let previewMasterGain = null;
+
+    const canvas = document.getElementById('preview-canvas');
+    const ctx = canvas.getContext('2d');
+
+    // =========================================================================
+    // PRESET TEMPLATES (100% TikTok Shop Safe — No Price, High Conversion)
+    // =========================================================================
+    const PRESETS = {
+      dog_treats: {
+        topBadgeText: 'รีวิวจากน้องหมาจริง • ส่งไวจากไทย',
+        ctaText: 'พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇',
+        caption: 'บ้านไหนน้องหมาเบื่ออาหาร กินยาก ลองตัวนี้เลยครับ! แกะซองปุ๊บวิ่งมารอปั๊บ เนื้อแท้กลิ่นหอม แพ็กสดใหม่ทุกวัน กดดูรายละเอียดและโปรในตะกร้าเหลืองซ้ายล่างได้เลยครับ 🐶🛒\n\n#ขนมหมา #ของใช้สัตว์เลี้ยง #รีวิวของดี #ป้ายยาTikTok #TikTokShopไทย',
+        scenes: [
+          {
+            role: 'HOOK', duration: 3.5,
+            text: 'น้องหมาบ้านไหนกินยาก\nต้องหยุดดูคลิปนี้!',
+            subtext: 'แค่แกะซองก็วิ่งมารอแล้ว',
+            textStyle: 'yellow_black', textPos: 'top', fontSize: 48,
+            motion: 'punch', fitMode: 'cover', filter: 'vibrant', transition: 'cut',
+            demoTheme: { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🐶', label: 'SCENE 1: HOOK\nอัปโหลดคลิป/รูปน้องหมาที่นี่' }
+          },
+          {
+            role: 'DEMO', duration: 4.0,
+            text: 'เนื้อแท้ชิ้นเต็มคำ\nหอมฟุ้งตั้งแต่วินาทีแรก',
+            subtext: 'ไม่ปรุงรสจัด น้องหมาเล็กก็เคี้ยวง่าย',
+            textStyle: 'white_outline', textPos: 'lower', fontSize: 44,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'warm', transition: 'fade',
+            demoTheme: { bg1: '#451a03', bg2: '#1c1917', accent: '#fb923c', emoji: '🦴', label: 'SCENE 2: DEMO\nอัปโหลดภาพซูมเนื้อขนม / ตอนเทส' }
+          },
+          {
+            role: 'PROOF', duration: 4.0,
+            text: 'แพ็กใหม่สะอาดทุกซอง\nเก็บได้นาน พกพาสะดวก',
+            subtext: 'รีวิวจริงจากบ้านเลี้ยงหมาหลายพันรีวิว',
+            textStyle: 'glass_dark', textPos: 'center', fontSize: 44,
+            motion: 'pan_right', fitMode: 'cover', filter: 'crisp', transition: 'slide_up',
+            demoTheme: { bg1: '#064e3b', bg2: '#022c22', accent: '#34d399', emoji: '📦', label: 'SCENE 3: PROOF\nอัปโหลดภาพแพ็กของ / ซองสินค้า' }
+          },
+          {
+            role: 'CTA', duration: 3.5,
+            text: 'อยากให้น้องฟินแบบนี้\nกดตะกร้าซ้ายล่างเลย!',
+            subtext: 'เช็กรสชาติและโปรส่งฟรีในตะกร้าได้ทันที',
+            textStyle: 'red_white', textPos: 'top', fontSize: 46,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'vibrant', transition: 'flash',
+            demoTheme: { bg1: '#312e81', bg2: '#0f172a', accent: '#facc15', emoji: '🛒', label: 'SCENE 4: CTA\nอัปโหลดรูปสินค้าเรียงสวยๆ ปิดท้าย' }
+          }
+        ]
+      },
+      home_gadget: {
+        topBadgeText: 'ของใช้แก้ปัญหาในบ้าน • คัดมาแล้ว',
+        ctaText: 'เช็กโปรและสีที่มี กดดูในตะกร้า 👇',
+        caption: 'ใครเจอปัญหาบ้านรก ทำความสะอาดเหนื่อย ต้องมีตัวช่วยนี้ติดบ้านไว้เลยครับ ใช้จริงประหยัดเวลาไปเยอะมาก พิกัดของแท้แปะไว้ให้ในตะกร้าซ้ายล่างแล้วนะ 🏠✨\n\n#ของใช้ในบ้าน #ของดีบอกต่อ #รีวิวของใช้ #ป้ายยาของดี #TikTokShop',
+        scenes: [
+          {
+            role: 'HOOK', duration: 3.5,
+            text: 'เหนื่อยไหม? ทำความสะอาด\nเท่าไหร่ก็ไม่หมดสักที',
+            subtext: 'ลองเปลี่ยนมาใช้ตัวช่วยนี้ดู!',
+            textStyle: 'red_white', textPos: 'top', fontSize: 46,
+            motion: 'punch', fitMode: 'cover', filter: 'crisp', transition: 'cut',
+            demoTheme: { bg1: '#3f1d2b', bg2: '#111827', accent: '#f43f5e', emoji: '😩', label: 'SCENE 1: ขยี้ปัญหา\nอัปโหลดคลิปก่อนใช้ (Before)' }
+          },
+          {
+            role: 'DEMO', duration: 4.5,
+            text: 'กดทีเดียวจบ เบาแรงมาก\nเข้าถึงทุกซอกมุม',
+            subtext: 'ใช้งานง่าย มือเดียวก็เอาอยู่',
+            textStyle: 'yellow_black', textPos: 'lower', fontSize: 44,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'vibrant', transition: 'fade',
+            demoTheme: { bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', emoji: '⚡', label: 'SCENE 2: สาธิตการใช้งาน\nอัปโหลดคลิปตอนใช้งานจริง' }
+          },
+          {
+            role: 'PROOF', duration: 4.0,
+            text: 'เทียบชัดๆ ก่อน vs หลังใช้\nสะอาดตาขึ้นทันที!',
+            subtext: 'วัสดุแข็งแรง ใช้งานได้คุ้มยาวๆ',
+            textStyle: 'lime_pop', textPos: 'center', fontSize: 44,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'crisp', transition: 'slide_up',
+            demoTheme: { bg1: '#14532d', bg2: '#052e16', accent: '#4ade80', emoji: '✨', label: 'SCENE 3: ผลลัพธ์ After\nอัปโหลดภาพความสะอาดหลังใช้' }
+          },
+          {
+            role: 'CTA', duration: 4.0,
+            text: 'ของมันต้องมีติดบ้าน\nพิกัดตะกร้าซ้ายล่างเลย!',
+            subtext: 'กดดูตัวเลือกสีและรุ่นในตะกร้าได้ทันที',
+            textStyle: 'yellow_black', textPos: 'top', fontSize: 46,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'vibrant', transition: 'flash',
+            demoTheme: { bg1: '#1e1b4b', bg2: '#09090b', accent: '#fbbf24', emoji: '🛒', label: 'SCENE 4: ปิดการขาย\nอัปโหลดรูปสินค้าเต็มชุด' }
+          }
+        ]
+      },
+      food_snack: {
+        topBadgeText: 'ทำสดใหม่ทุกวัน • ส่งตรงจากร้าน',
+        ctaText: 'รีบกดก่อนหมดรอบ กดตะกร้าเหลือง 👇',
+        caption: 'สายกินห้ามพลาด! ซูมให้ดูชัดๆ ชิ้นใหญ่เครื่องแน่น กรอบหอมละมุนปาก กินเพลินจนหยุดไม่ได้ แพ็กซีลอย่างดีส่งถึงหน้าบ้าน พิกัดกดตะกร้าซ้ายล่างเลยครับ 🍪🔥\n\n#ของอร่อยบอกต่อ #ขนมอร่อย #รีวิวของกิน #อร่อยไปแดก #TikTokพากิน',
+        scenes: [
+          {
+            role: 'HOOK', duration: 3.0,
+            text: 'ดูความกรอบนี้ก่อน!\nกินคำแรกคือหยุดไม่ได้',
+            subtext: 'หอมทะลุจอของจริง',
+            textStyle: 'yellow_black', textPos: 'top', fontSize: 48,
+            motion: 'punch', fitMode: 'cover', filter: 'warm', transition: 'cut',
+            demoTheme: { bg1: '#7c2d12', bg2: '#1c1917', accent: '#fb923c', emoji: '🍪', label: 'SCENE 1: ซูมความน่ากิน\nอัปโหลดคลิปบิ/หักขนมใกล้ๆ' }
+          },
+          {
+            role: 'DEMO', duration: 4.0,
+            text: 'เครื่องแน่นทุกชิ้น\nหวานกำลังดี ไม่เลี่ยน',
+            subtext: 'กินคู่กาแฟหรือทานเล่นตอนดูซีรีส์คือฟิน',
+            textStyle: 'white_outline', textPos: 'lower', fontSize: 44,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'warm', transition: 'fade',
+            demoTheme: { bg1: '#78350f', bg2: '#292524', accent: '#facc15', emoji: '😋', label: 'SCENE 2: รีวิวรสชาติ\nอัปโหลดคลิปตอนตัก/ชิม' }
+          },
+          {
+            role: 'PROOF', duration: 3.5,
+            text: 'อบใหม่แพ็กซีลแน่น\nส่งไว กรอบถึงมือ',
+            subtext: 'เก็บไว้ทานได้หลายวัน',
+            textStyle: 'glass_dark', textPos: 'center', fontSize: 44,
+            motion: 'pan_right', fitMode: 'cover', filter: 'vibrant', transition: 'slide_up',
+            demoTheme: { bg1: '#065f46', bg2: '#022c22', accent: '#34d399', emoji: '📦', label: 'SCENE 3: แพ็กเกจจิ้ง\nอัปโหลดภาพแพ็กกล่องส่งลูกค้า' }
+          },
+          {
+            role: 'CTA', duration: 3.5,
+            text: 'อยากลองชิมต้องรีบจัด\nจิ้มตะกร้าซ้ายล่างเลย!',
+            subtext: 'เลือกเซตสุดคุ้มในตะกร้าได้ทันที',
+            textStyle: 'red_white', textPos: 'top', fontSize: 46,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'warm', transition: 'flash',
+            demoTheme: { bg1: '#701a75', bg2: '#18181b', accent: '#f472b6', emoji: '🛒', label: 'SCENE 4: ชี้ตะกร้า\nอัปโหลดรูปเซตขนมพร้อมส่ง' }
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // COMPLIANCE RULES (TikTok Shop TH)
+    // =========================================================================
+    const COMPLIANCE_RULES = [
+      {
+        id: 'price',
+        severity: 'error',
+        regex: /(฿|บาท|THB|\d+\s*\.-|ราคา\s*\d+|ลด\s*\d+\s*%|โปร\s*\d+\s*บาท)/gi,
+        title: 'พบตัวเลขราคา/สกุลเงินบนหน้าจอ',
+        advice: 'หลีกเลี่ยงการใส่ราคาตายตัวบนคลิป ให้เปลี่ยนเป็น "เช็กโปรในตะกร้าซ้ายล่าง" แทน เพื่อป้องกันระบบลดการมองเห็นหรือผิดกฎราคาไม่ตรงตะกร้า'
+      },
+      {
+        id: 'overclaim',
+        severity: 'error',
+        regex: /(100%|หายขาด|รักษาโรค|ดีที่สุดในโลก|การันตีเห็นผล|รับประกันหาย|ขาวถาวร|ผอมใน\s*\d+)/gi,
+        title: 'พบคำเคลมเกินจริง (Overclaim)',
+        advice: 'เลี่ยงคำว่า "100% / หายขาด / ดีที่สุด" เปลี่ยนเป็นคำบรรยายประสบการณ์ใช้จริง เช่น "ช่วยดูแล", "รู้สึกสบายขึ้น", "รีวิวจากผู้ใช้จริง"'
+      },
+      {
+        id: 'offplatform',
+        severity: 'error',
+        regex: /(แอดไลน์|line\s*@|@line|ทักไลน์|shopee|lazada|เฟซบุ๊ก|อินบ็อกซ์โอน|โอนเงิน)/gi,
+        title: 'พบคำชวนออกนอกแพลตฟอร์ม TikTok',
+        advice: 'ห้ามกล่าวถึงแอปอื่นหรือชวนแอดไลน์ ให้ชี้ไปที่ตะกร้าเหลือง TikTok Shop เท่านั้น'
+      },
+      {
+        id: 'clickbait',
+        severity: 'warning',
+        regex: /(ฟรีทั้งหมด|แจกฟรีทุกบ้าน|ไม่ซื้อถือว่าพลาดมาก)/gi,
+        title: 'คำกระตุ้นอาจเข้าข่าย Clickbait',
+        advice: 'ปรับข้อความให้นุ่มนวลและตรงกับเงื่อนไขจริงในตะกร้า'
+      }
+    ];
+
+    // =========================================================================
+    // INITIALIZATION
+    // =========================================================================
+    function init() {
+      detectCodecSupport();
+      setupDropzone();
+      loadTemplatePreset('dog_treats');
+      window.addEventListener('themechange', () => renderCurrentFrame());
+    }
+
+    function detectCodecSupport() {
+      const badge = document.getElementById('codec-support-badge');
+      const cfg = getBestRecorderConfig();
+      if (!cfg) {
+        badge.textContent = 'เบราว์เซอร์ไม่รองรับ MediaRecorder';
+      } else {
+        badge.textContent = `พร้อมส่งออก: .${cfg.ext.toUpperCase()}`;
+      }
+    }
+
+    function getBestRecorderConfig() {
+      if (typeof MediaRecorder === 'undefined') return null;
+      const candidates = [
+        { mimeType: 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', ext: 'mp4' },
+        { mimeType: 'video/mp4;codecs=avc1,mp4a.40.2', ext: 'mp4' },
+        { mimeType: 'video/mp4', ext: 'mp4' },
+        { mimeType: 'video/webm;codecs=vp9,opus', ext: 'webm' },
+        { mimeType: 'video/webm;codecs=vp8,opus', ext: 'webm' },
+        { mimeType: 'video/webm', ext: 'webm' }
+      ];
+      for (const c of candidates) {
+        try {
+          if (MediaRecorder.isTypeSupported(c.mimeType)) return c;
+        } catch (e) {}
+      }
+      return { mimeType: '', ext: 'webm' };
+    }
+
+    function uid() {
+      return 'sc_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function loadTemplatePreset(key) {
+      stopPlayback();
+      const preset = PRESETS[key] || PRESETS.dog_treats;
+      state.topBadgeText = preset.topBadgeText;
+      state.ctaText = preset.ctaText;
+      state.caption = preset.caption;
+      state.scenes = preset.scenes.map(s => ({
+        id: uid(),
+        mediaType: 'demo',
+        mediaEl: null,
+        mediaName: 'ภาพตัวอย่าง (กดเปลี่ยนได้)',
+        trimStart: 0,
+        videoDuration: 0,
+        videoMuted: false,
+        ...JSON.parse(JSON.stringify(s))
+      }));
+      state.activeSceneId = state.scenes[0]?.id || null;
+      state.currentTime = 0;
+
+      // Sync global UI controls
+      document.getElementById('cta-text').value = state.ctaText;
+      document.getElementById('badge-text').value = state.topBadgeText;
+      document.getElementById('post-caption').value = state.caption;
+
+      refreshUI();
+      renderCurrentFrame();
+    }
+
+    // =========================================================================
+    // MEDIA UPLOAD & SCENE MANAGEMENT
+    // =========================================================================
+    function setupDropzone() {
+      const dz = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.style.borderColor = 'var(--primary)';
+        });
+      });
+      ['dragleave', 'drop'].forEach(evt => {
+        dz.addEventListener(evt, e => {
+          e.preventDefault();
+          dz.style.borderColor = 'var(--border)';
+        });
+      });
+      dz.addEventListener('drop', e => {
+        const files = Array.from(e.dataTransfer?.files || []);
+        if (files.length) ingestMediaFiles(files, false);
+      });
+    }
+
+    function handleAddMediaFiles(event) {
+      const files = Array.from(event.target.files || []);
+      event.target.value = '';
+      if (files.length) ingestMediaFiles(files, false);
+    }
+
+    function handleReplaceSceneMedia(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (file) ingestMediaFiles([file], true);
+    }
+
+    async function ingestMediaFiles(files, replaceActive) {
+      stopPlayback();
+      for (const file of files) {
+        const isVideo = file.type.startsWith('video/');
+        const isImage = file.type.startsWith('image/');
+        if (!isVideo && !isImage) continue;
+
+        const objectUrl = URL.createObjectURL(file);
+        try {
+          if (isImage) {
+            const img = await loadImageElement(objectUrl);
+            if (replaceActive && state.activeSceneId) {
+              const sc = getActiveScene();
+              if (sc) {
+                sc.mediaType = 'image';
+                sc.mediaEl = img;
+                sc.mediaName = file.name;
+                sc.objectUrl = objectUrl;
+              }
+            } else {
+              const newScene = createDefaultScene({
+                mediaType: 'image',
+                mediaEl: img,
+                mediaName: file.name,
+                objectUrl,
+                text: 'จุดเด่นสินค้าที่คุณต้องลอง!',
+                subtext: ''
+              });
+              state.scenes.push(newScene);
+              state.activeSceneId = newScene.id;
+            }
+          } else if (isVideo) {
+            const vid = await loadVideoElement(objectUrl);
+            const dur = Math.min(Math.max(Math.round((vid.duration || 4) * 2) / 2, 2), 12);
+            if (replaceActive && state.activeSceneId) {
+              const sc = getActiveScene();
+              if (sc) {
+                sc.mediaType = 'video';
+                sc.mediaEl = vid;
+                sc.mediaName = file.name;
+                sc.objectUrl = objectUrl;
+                sc.videoDuration = vid.duration || 5;
+                sc.trimStart = 0;
+                sc.duration = dur;
+              }
+            } else {
+              const newScene = createDefaultScene({
+                mediaType: 'video',
+                mediaEl: vid,
+                mediaName: file.name,
+                objectUrl,
+                videoDuration: vid.duration || 5,
+                trimStart: 0,
+                duration: dur,
+                motion: 'static',
+                text: 'ดูการใช้งานจริงกันชัดๆ!',
+                subtext: ''
+              });
+              state.scenes.push(newScene);
+              state.activeSceneId = newScene.id;
+            }
+          }
+        } catch (err) {
+          console.error('Failed loading media:', err);
+        }
+      }
+      refreshUI();
+      jumpToSceneStart(state.activeSceneId);
+    }
+
+    function loadImageElement(url) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = reject;
+        img.src = url;
+      });
+    }
+
+    function loadVideoElement(url) {
+      return new Promise((resolve, reject) => {
+        const vid = document.createElement('video');
+        vid.playsInline = true;
+        vid.preload = 'auto';
+        vid.crossOrigin = 'anonymous';
+        vid.muted = true;
+        vid.onloadedmetadata = () => {
+          vid.currentTime = 0.05;
+        };
+        vid.onseeked = () => {
+          vid.onseeked = null;
+          resolve(vid);
+        };
+        vid.onerror = reject;
+        vid.src = url;
+      });
+    }
+
+    function createDefaultScene(overrides = {}) {
+      return {
+        id: uid(),
+        role: 'DEMO',
+        duration: 3.5,
+        text: 'ข้อความใหม่บนฉากนี้',
+        subtext: '',
+        textStyle: 'yellow_black',
+        textPos: 'top',
+        fontSize: 46,
+        motion: 'zoom_in',
+        fitMode: 'cover',
+        filter: 'vibrant',
+        transition: 'fade',
+        mediaType: 'demo',
+        mediaEl: null,
+        mediaName: 'ฉากกราฟิกข้อความ',
+        trimStart: 0,
+        videoDuration: 0,
+        videoMuted: false,
+        demoTheme: { bg1: '#1e293b', bg2: '#0f172a', accent: '#38bdf8', emoji: '🎬', label: 'อัปโหลดรูปหรือวิดีโอ\nเพื่อแทนที่ฉากนี้' },
+        ...overrides
+      };
+    }
+
+    function addBlankDemoScene() {
+      stopPlayback();
+      const sc = createDefaultScene();
+      state.scenes.push(sc);
+      state.activeSceneId = sc.id;
+      refreshUI();
+      jumpToSceneStart(sc.id);
+    }
+
+    function getActiveScene() {
+      return state.scenes.find(s => s.id === state.activeSceneId) || state.scenes[0] || null;
+    }
+
+    function selectScene(id) {
+      state.activeSceneId = id;
+      syncEditorFromActiveScene();
+      renderSceneList();
+      if (!state.isPlaying) jumpToSceneStart(id);
+    }
+
+    function jumpToSceneStart(id) {
+      let acc = 0;
+      for (const s of state.scenes) {
+        if (s.id === id) {
+          seekToTime(acc + 0.05);
+          return;
+        }
+        acc += s.duration;
+      }
+    }
+
+    function moveScene(id, dir) {
+      const idx = state.scenes.findIndex(s => s.id === id);
+      const target = idx + dir;
+      if (idx < 0 || target < 0 || target >= state.scenes.length) return;
+      const [item] = state.scenes.splice(idx, 1);
+      state.scenes.splice(target, 0, item);
+      refreshUI();
+      renderCurrentFrame();
+    }
+
+    function duplicateScene(id) {
+      const idx = state.scenes.findIndex(s => s.id === id);
+      if (idx < 0) return;
+      const orig = state.scenes[idx];
+      const copy = {
+        ...orig,
+        id: uid(),
+        demoTheme: orig.demoTheme ? { ...orig.demoTheme } : null
+      };
+      state.scenes.splice(idx + 1, 0, copy);
+      state.activeSceneId = copy.id;
+      refreshUI();
+      jumpToSceneStart(copy.id);
+    }
+
+    function deleteScene(id) {
+      if (state.scenes.length <= 1) return;
+      const idx = state.scenes.findIndex(s => s.id === id);
+      if (idx < 0) return;
+      state.scenes.splice(idx, 1);
+      if (state.activeSceneId === id) {
+        state.activeSceneId = state.scenes[Math.max(0, idx - 1)].id;
+      }
+      state.currentTime = Math.min(state.currentTime, getTotalDuration());
+      refreshUI();
+      renderCurrentFrame();
+    }
+
+    function updateActiveScene(key, value) {
+      const sc = getActiveScene();
+      if (!sc) return;
+      sc[key] = value;
+      if (key === 'duration') {
+        document.getElementById('ed-dur-val').textContent = value.toFixed(1) + ' วิ';
+        renderTimelineBars();
+        updateScrubberBounds();
+      }
+      if (key === 'fontSize') {
+        document.getElementById('ed-fontsize-val').textContent = value;
+      }
+      if (key === 'trimStart') {
+        document.getElementById('ed-trim-info').textContent = `เริ่ม ${value.toFixed(1)} วิ`;
+        if (sc.mediaType === 'video' && sc.mediaEl) {
+          sc.mediaEl.currentTime = value;
+          sc.mediaEl.onseeked = () => renderCurrentFrame();
+        }
+      }
+      if (key === 'text' || key === 'subtext' || key === 'role') {
+        renderSceneList();
+        runComplianceCheck();
+      }
+      renderCurrentFrame();
+    }
+
+    function updateGlobal(key, value) {
+      state[key] = value;
+      if (key === 'audioVolume') {
+        document.getElementById('audio-vol-val').textContent = Math.round(value * 100) + '%';
+        if (previewMasterGain) previewMasterGain.gain.value = value;
+      }
+      if (key === 'ctaText' || key === 'topBadgeText') {
+        runComplianceCheck();
+      }
+      renderCurrentFrame();
+    }
+
+    function applyCtaPreset(txt) {
+      document.getElementById('cta-text').value = txt;
+      updateGlobal('ctaText', txt);
+    }
+
+    // =========================================================================
+    // AUDIO UPLOAD & SYNTH BEAT ENGINE
+    // =========================================================================
+    function handleAudioUpload(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      const audio = new Audio(url);
+      audio.loop = true;
+      audio.crossOrigin = 'anonymous';
+      state.bgmAudio = audio;
+      state.bgmFileName = file.name;
+      document.getElementById('audio-file-name').textContent = `ไฟล์เสียง: ${file.name}`;
+      document.getElementById('btn-clear-audio').classList.remove('hidden');
+      // Disable synth beat automatically when user uploads real track
+      state.synthBeatEnabled = false;
+      document.getElementById('toggle-synth-beat').checked = false;
+    }
+
+    function clearAudioTrack() {
+      if (state.bgmAudio) {
+        state.bgmAudio.pause();
+        state.bgmAudio = null;
+      }
+      state.bgmFileName = '';
+      document.getElementById('audio-file-name').textContent = 'ยังไม่ได้เลือกไฟล์เสียง (ใช้บีตสังเคราะห์หรือเสียงจากคลิปได้)';
+      document.getElementById('btn-clear-audio').classList.add('hidden');
+    }
+
+    function ensureAudioContext() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSynthBeatStep(ac, destNode, stepIdx) {
+      const now = ac.currentTime;
+      const vol = state.audioVolume * 0.35;
+      if (vol <= 0.001) return;
+
+      // Kick on 0, 4, 8, 12
+      if (stepIdx % 4 === 0) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.11);
+        gain.gain.setValueAtTime(vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        osc.connect(gain);
+        gain.connect(destNode);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      }
+
+      // Soft upbeat marimba pluck on off-beats
+      const notes = [523.25, 659.25, 783.99, 659.25, 587.33, 698.46, 880.0, 783.99];
+      if (stepIdx % 2 === 0) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(notes[(stepIdx / 2) % notes.length], now);
+        gain.gain.setValueAtTime(vol * 0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(destNode);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
+      // Crisp hi-hat tick
+      if (stepIdx % 2 === 1) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(4200, now);
+        gain.gain.setValueAtTime(vol * 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+        osc.connect(gain);
+        gain.connect(destNode);
+        osc.start(now);
+        osc.stop(now + 0.04);
+      }
+    }
+
+    function startAudioPlayback(destNode = null) {
+      stopAudioPlayback();
+      const ac = ensureAudioContext();
+      if (!ac) return;
+
+      const target = destNode || ac.destination;
+
+      if (state.bgmAudio) {
+        try {
+          if (!state.bgmAudio._srcNode) {
+            state.bgmAudio._srcNode = ac.createMediaElementSource(state.bgmAudio);
+            state.bgmAudio._gainNode = ac.createGain();
+            state.bgmAudio._srcNode.connect(state.bgmAudio._gainNode);
+          }
+          try { state.bgmAudio._gainNode.disconnect(); } catch (e) {}
+          state.bgmAudio._gainNode.gain.value = state.audioVolume;
+          state.bgmAudio._gainNode.connect(target);
+          if (destNode) state.bgmAudio._gainNode.connect(ac.destination);
+          state.bgmAudio.currentTime = state.currentTime % (state.bgmAudio.duration || 60);
+          state.bgmAudio.play().catch(() => {});
+        } catch (e) {
+          state.bgmAudio.volume = state.audioVolume;
+          state.bgmAudio.play().catch(() => {});
+        }
+      } else if (state.synthBeatEnabled) {
+        let step = 0;
+        const playStep = () => {
+          playSynthBeatStep(ac, target, step);
+          if (destNode) playSynthBeatStep(ac, ac.destination, step);
+          step++;
+        };
+        playStep();
+        synthBeatTimer = setInterval(playStep, 125); // 120 BPM 16th-ish upbeat groove
+      }
+    }
+
+    function stopAudioPlayback() {
+      if (synthBeatTimer) {
+        clearInterval(synthBeatTimer);
+        synthBeatTimer = null;
+      }
+      if (state.bgmAudio) {
+        state.bgmAudio.pause();
+      }
+    }
+
+    // =========================================================================
+    // COMPLIANCE GUARD ENGINE
+    // =========================================================================
+    function runComplianceCheck() {
+      const issues = [];
+      const textsToScan = [];
+
+      state.scenes.forEach((sc, idx) => {
+        if (sc.text) textsToScan.push({ where: `ฉาก ${idx + 1} (พาดหัว)`, text: sc.text });
+        if (sc.subtext) textsToScan.push({ where: `ฉาก ${idx + 1} (ข้อความรอง)`, text: sc.subtext });
+      });
+      if (state.ctaEnabled && state.ctaText) {
+        textsToScan.push({ where: 'ป้ายชี้ตะกร้า', text: state.ctaText });
+      }
+      if (state.topBadgeEnabled && state.topBadgeText) {
+        textsToScan.push({ where: 'ป้ายมุมบนซ้าย', text: state.topBadgeText });
+      }
+      const capEl = document.getElementById('post-caption');
+      if (capEl && capEl.value) {
+        state.caption = capEl.value;
+        textsToScan.push({ where: 'แคปชันโพสต์', text: capEl.value });
+      }
+
+      for (const item of textsToScan) {
+        for (const rule of COMPLIANCE_RULES) {
+          const matches = item.text.match(rule.regex);
+          if (matches && matches.length) {
+            issues.push({
+              where: item.where,
+              severity: rule.severity,
+              title: rule.title,
+              matched: [...new Set(matches)].join(', '),
+              advice: rule.advice
+            });
+          }
+        }
+      }
+
+      const dot = document.getElementById('compliance-dot');
+      const label = document.getElementById('compliance-label');
+      const scoreBadge = document.getElementById('compliance-score-badge');
+      const list = document.getElementById('compliance-issues-list');
+
+      if (issues.length === 0) {
+        dot.style.background = 'var(--success)';
+        label.textContent = 'ผ่านกฎ TikTok Shop';
+        scoreBadge.textContent = 'ปลอดภัย 100%';
+        scoreBadge.style.color = 'var(--success)';
+        list.innerHTML = `<div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]">
+          ✓ ไม่พบตัวเลขราคา, คำเคลมเกินจริง หรือคำชวนออกนอกแอป พร้อมลงขายปักตะกร้าได้อย่างสบายใจ
+        </div>`;
+      } else {
+        const hasErr = issues.some(i => i.severity === 'error');
+        dot.style.background = hasErr ? 'var(--error)' : 'var(--warning)';
+        label.textContent = `พบจุดเสี่ยง ${issues.length} จุด`;
+        scoreBadge.textContent = `ต้องแก้ ${issues.length} จุด`;
+        scoreBadge.style.color = hasErr ? 'var(--error)' : 'var(--warning)';
+        list.innerHTML = issues.map(i => `
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <strong style="color:${i.severity === 'error' ? 'var(--error)' : 'var(--warning)'}">${escapeHtml(i.title)}</strong>
+              <span class="text-[var(--muted-foreground)]">${escapeHtml(i.where)}</span>
+            </div>
+            <div>คำที่ตรวจพบ: <code class="font-mono px-1 py-0.5 rounded bg-[var(--card)]">${escapeHtml(i.matched)}</code></div>
+            <div class="text-[var(--muted-foreground)]">${escapeHtml(i.advice)}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openComplianceJump() {
+      setRightTab('audio');
+      if (window.innerWidth < 1024) setMobileTab('tools');
+    }
+
+    // =========================================================================
+    // TIMELINE MATH & PLAYBACK LOOP
+    // =========================================================================
+    function getTotalDuration() {
+      return state.scenes.reduce((sum, s) => sum + s.duration, 0) || 1;
+    }
+
+    function getSceneAtTime(t) {
+      let acc = 0;
+      for (let i = 0; i < state.scenes.length; i++) {
+        const sc = state.scenes[i];
+        const end = acc + sc.duration;
+        if (t < end || i === state.scenes.length - 1) {
+          return {
+            scene: sc,
+            prevScene: i > 0 ? state.scenes[i - 1] : null,
+            index: i,
+            localTime: Math.max(0, Math.min(sc.duration, t - acc)),
+            progress: Math.max(0, Math.min(1, (t - acc) / sc.duration))
+          };
+        }
+        acc = end;
+      }
+      return null;
+    }
+
+    function togglePlayback() {
+      if (state.isExporting) return;
+      if (state.isPlaying) {
+        stopPlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      const total = getTotalDuration();
+      if (state.currentTime >= total - 0.05) state.currentTime = 0;
+      state.isPlaying = true;
+      lastFrameTs = performance.now();
+      document.getElementById('btn-play-toggle').textContent = '⏸ หยุดชั่วคราว';
+      syncVideoPlaybackState(true);
+      startAudioPlayback(null);
+      rafId = requestAnimationFrame(playbackLoop);
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      document.getElementById('btn-play-toggle').textContent = '▶ เล่นคลิป';
+      stopAudioPlayback();
+      pauseAllSceneVideos();
+    }
+
+    function pauseAllSceneVideos() {
+      for (const sc of state.scenes) {
+        if (sc.mediaType === 'video' && sc.mediaEl) {
+          try { sc.mediaEl.pause(); } catch (e) {}
+        }
+      }
+    }
+
+    function syncVideoPlaybackState(playing, activeIdxOverride = null) {
+      const info = getSceneAtTime(state.currentTime);
+      const targetIdx = activeIdxOverride !== null ? activeIdxOverride : (info ? info.index : -1);
+      state.scenes.forEach((sc, idx) => {
+        if (sc.mediaType !== 'video' || !sc.mediaEl) return;
+        const vid = sc.mediaEl;
+        if (playing && idx === targetIdx && info) {
+          const desired = (sc.trimStart || 0) + info.localTime;
+          if (Math.abs(vid.currentTime - desired) > 0.35) {
+            try { vid.currentTime = desired; } catch (e) {}
+          }
+          vid.muted = !!sc.videoMuted;
+          if (vid.paused) vid.play().catch(() => {});
+        } else {
+          if (!vid.paused) vid.pause();
+        }
+      });
+    }
+
+    function playbackLoop(now) {
+      if (!state.isPlaying) return;
+      const dt = Math.min((now - lastFrameTs) / 1000, 0.1);
+      lastFrameTs = now;
+      state.currentTime += dt;
+      const total = getTotalDuration();
+      if (state.currentTime >= total) {
+        state.currentTime = 0;
+        if (state.bgmAudio) state.bgmAudio.currentTime = 0;
+      }
+      syncVideoPlaybackState(true);
+      renderFrameAt(ctx, canvas.width, canvas.height, state.currentTime, { showSafeZone: document.getElementById('toggle-safezone').checked });
+      updateTimeHUD();
+      rafId = requestAnimationFrame(playbackLoop);
+    }
+
+    function onScrubTimeline(val) {
+      stopPlayback();
+      seekToTime(parseFloat(val));
+    }
+
+    function seekToTime(t) {
+      const total = getTotalDuration();
+      state.currentTime = Math.max(0, Math.min(total, t));
+      const info = getSceneAtTime(state.currentTime);
+      if (info && info.scene.mediaType === 'video' && info.scene.mediaEl) {
+        const vid = info.scene.mediaEl;
+        const desired = (info.scene.trimStart || 0) + info.localTime;
+        vid.onseeked = () => {
+          vid.onseeked = null;
+          renderCurrentFrame();
+        };
+        try { vid.currentTime = Math.min(desired, Math.max(0, (vid.duration || desired) - 0.05)); } catch (e) {}
+      }
+      renderCurrentFrame();
+      updateTimeHUD();
+    }
+
+    function updateTimeHUD() {
+      const total = getTotalDuration();
+      const info = getSceneAtTime(state.currentTime);
+      document.getElementById('timeline-scrubber').value = state.currentTime;
+      document.getElementById('time-readout').textContent = `${state.currentTime.toFixed(1)} / ${total.toFixed(1)}s`;
+      if (info) {
+        document.getElementById('active-scene-badge').textContent = `ฉาก ${info.index + 1}/${state.scenes.length}`;
+      }
+    }
+
+    function renderCurrentFrame() {
+      const showSafeZone = document.getElementById('toggle-safezone').checked;
+      renderFrameAt(ctx, canvas.width, canvas.height, state.currentTime, { showSafeZone });
+      updateTimeHUD();
+    }
+
+    // =========================================================================
+    // CANVAS COMPOSITOR ENGINE (9:16 HIGH-IMPACT TIKTOK RENDERER)
+    // =========================================================================
+    function renderFrameAt(c, W, H, timeSec, opts = { showSafeZone: false }) {
+      const info = getSceneAtTime(timeSec);
+      if (!info) return;
+      const { scene, prevScene, localTime, progress } = info;
+      const total = getTotalDuration();
+      const scale = W / 720; // Reference design width = 720 (height = 1280)
+
+      c.save();
+      c.fillStyle = '#09090b';
+      c.fillRect(0, 0, W, H);
+
+      // Transition timing (first 0.35s of scene)
+      const transDur = 0.35;
+      const inTrans = prevScene && localTime < transDur && scene.transition !== 'cut';
+      const tAlpha = inTrans ? Math.min(1, localTime / transDur) : 1;
+
+      if (inTrans && scene.transition === 'fade') {
+        drawSceneVisual(c, W, H, prevScene, 1, scale);
+        c.save();
+        c.globalAlpha = tAlpha;
+        drawSceneVisual(c, W, H, scene, progress, scale);
+        c.restore();
+      } else if (inTrans && scene.transition === 'slide_up') {
+        drawSceneVisual(c, W, H, prevScene, 1, scale);
+        const ease = 1 - Math.pow(1 - tAlpha, 3);
+        c.save();
+        c.translate(0, (1 - ease) * H);
+        drawSceneVisual(c, W, H, scene, progress, scale);
+        c.restore();
+      } else {
+        drawSceneVisual(c, W, H, scene, progress, scale);
+        if (inTrans && scene.transition === 'flash') {
+          const flashA = Math.max(0, 1 - (localTime / 0.22));
+          if (flashA > 0) {
+            c.fillStyle = `rgba(255,255,255,${flashA * 0.78})`;
+            c.fillRect(0, 0, W, H);
+          }
+        }
+      }
+
+      // Subtle vignette for text legibility
+      const topGrad = c.createLinearGradient(0, 0, 0, H * 0.28);
+      topGrad.addColorStop(0, 'rgba(0,0,0,0.52)');
+      topGrad.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = topGrad;
+      c.fillRect(0, 0, W, H * 0.28);
+
+      const botGrad = c.createLinearGradient(0, H * 0.62, 0, H);
+      botGrad.addColorStop(0, 'rgba(0,0,0,0)');
+      botGrad.addColorStop(1, 'rgba(0,0,0,0.68)');
+      c.fillStyle = botGrad;
+      c.fillRect(0, H * 0.62, W, H * 0.38);
+
+      // Top Progress Bar
+      if (state.progressBarEnabled) {
+        const barH = Math.round(7 * scale);
+        c.fillStyle = 'rgba(255,255,255,0.22)';
+        c.fillRect(0, 0, W, barH);
+        c.fillStyle = '#facc15';
+        c.fillRect(0, 0, W * Math.min(1, timeSec / total), barH);
+      }
+
+      // Top-Left Trust Badge (positioned below TikTok top bar safe zone)
+      if (state.topBadgeEnabled && state.topBadgeText.trim()) {
+        drawTopBadge(c, W, H, scale, state.topBadgeText.trim());
+      }
+
+      // Scene Hook / Subtitle Text
+      if (scene.text.trim() || (scene.subtext && scene.subtext.trim())) {
+        drawSceneTextOverlay(c, W, H, scale, scene, localTime);
+      }
+
+      // TikTok Basket CTA Sticker (positioned above bottom-left basket zone)
+      const shouldShowCta = state.ctaEnabled && state.ctaText.trim() && (
+        state.ctaTiming === 'always' ||
+        (state.ctaTiming === 'cta_only' && scene.role === 'CTA') ||
+        (state.ctaTiming === 'last_half' && (timeSec >= total * 0.45 || scene.role === 'CTA'))
+      );
+      if (shouldShowCta) {
+        drawBasketCtaSticker(c, W, H, scale, state.ctaText.trim(), timeSec);
+      }
+
+      // Safe Zone Guide Overlay (NEVER included during export)
+      if (opts.showSafeZone) {
+        drawTikTokSafeZoneGuide(c, W, H, scale);
+      }
+
+      c.restore();
+    }
+
+    function getCanvasFilterString(filterKey) {
+      switch (filterKey) {
+        case 'vibrant': return 'saturate(1.24) contrast(1.08) brightness(1.03)';
+        case 'warm': return 'saturate(1.18) sepia(0.14) brightness(1.04)';
+        case 'crisp': return 'contrast(1.18) saturate(1.08)';
+        default: return 'none';
+      }
+    }
+
+    function drawSceneVisual(c, W, H, scene, progress, scale) {
+      c.save();
+      c.filter = getCanvasFilterString(scene.filter);
+
+      // Compute Ken Burns transform
+      let z = 1.0;
+      let tx = 0;
+      let ty = 0;
+      if (scene.motion === 'zoom_in') {
+        z = 1.0 + 0.14 * progress;
+      } else if (scene.motion === 'zoom_out') {
+        z = 1.14 - 0.14 * progress;
+      } else if (scene.motion === 'pan_right') {
+        z = 1.12;
+        tx = (-0.04 + 0.08 * progress) * W;
+      } else if (scene.motion === 'punch') {
+        const p = Math.min(1, progress * 5);
+        const ease = 1 - Math.pow(1 - p, 3);
+        z = 1.18 - 0.12 * ease + 0.05 * progress;
+      }
+
+      if (scene.mediaType === 'demo' || !scene.mediaEl) {
+        drawDemoSceneArt(c, W, H, scene, progress, scale, z, tx);
+      } else {
+        const el = scene.mediaEl;
+        const srcW = scene.mediaType === 'video' ? (el.videoWidth || 720) : (el.naturalWidth || 720);
+        const srcH = scene.mediaType === 'video' ? (el.videoHeight || 1280) : (el.naturalHeight || 1280);
+        if (srcW > 0 && srcH > 0) {
+          if (scene.fitMode === 'contain_blur') {
+            // Blurred full-bleed backdrop
+            c.save();
+            c.filter = 'blur(26px) brightness(0.55) saturate(1.2)';
+            drawMediaCover(c, el, srcW, srcH, W, H, 1.1, 0, 0);
+            c.restore();
+
+            // Crisp centered foreground
+            c.save();
+            c.filter = getCanvasFilterString(scene.filter);
+            const fitScale = Math.min((W * 0.94) / srcW, (H * 0.72) / srcH) * z;
+            const dw = srcW * fitScale;
+            const dh = srcH * fitScale;
+            const dx = (W - dw) / 2 + tx;
+            const dy = (H - dh) / 2 + ty;
+            roundRectPath(c, dx, dy, dw, dh, 20 * scale);
+            c.clip();
+            c.drawImage(el, dx, dy, dw, dh);
+            c.restore();
+          } else {
+            drawMediaCover(c, el, srcW, srcH, W, H, z, tx, ty);
+          }
+        }
+      }
+      c.restore();
+    }
+
+    function drawMediaCover(c, el, srcW, srcH, W, H, zoom, tx, ty) {
+      const baseScale = Math.max(W / srcW, H / srcH) * zoom;
+      const dw = srcW * baseScale;
+      const dh = srcH * baseScale;
+      const dx = (W - dw) / 2 + tx;
+      const dy = (H - dh) / 2 + ty;
+      c.drawImage(el, dx, dy, dw, dh);
+    }
+
+    function drawDemoSceneArt(c, W, H, scene, progress, scale, z, tx) {
+      const th = scene.demoTheme || { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🛍️', label: 'อัปโหลดรูปหรือวิดีโอสินค้า' };
+      const g = c.createLinearGradient(0, 0, W, H);
+      g.addColorStop(0, th.bg1);
+      g.addColorStop(1, th.bg2);
+      c.fillStyle = g;
+      c.fillRect(0, 0, W, H);
+
+      // Soft radial product spotlight
+      c.save();
+      c.translate(W / 2 + tx * 0.5, H * 0.48);
+      c.scale(z, z);
+      const rad = c.createRadialGradient(0, 0, 20 * scale, 0, 0, 340 * scale);
+      rad.addColorStop(0, th.accent + '44');
+      rad.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = rad;
+      c.beginPath();
+      c.arc(0, 0, 340 * scale, 0, Math.PI * 2);
+      c.fill();
+
+      // Studio Product Card Placeholder
+      const cardW = 410 * scale;
+      const cardH = 380 * scale;
+      roundRectPath(c, -cardW / 2, -cardH / 2, cardW, cardH, 32 * scale);
+      c.fillStyle = 'rgba(255,255,255,0.08)';
+      c.fill();
+      c.lineWidth = 2.5 * scale;
+      c.strokeStyle = th.accent + '88';
+      c.stroke();
+
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `${Math.round(115 * scale)}px sans-serif`;
+      c.fillText(th.emoji || '📦', 0, -42 * scale);
+
+      const lines = (th.label || '').split('\n');
+      c.font = `700 ${Math.round(24 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.fillStyle = 'rgba(255,255,255,0.92)';
+      lines.forEach((ln, idx) => {
+        c.fillText(ln, 0, (78 + idx * 36) * scale);
+      });
+      c.restore();
+    }
+
+    function drawTopBadge(c, W, H, scale, text) {
+      c.save();
+      const padX = 18 * scale;
+      const padY = 10 * scale;
+      c.font = `700 ${Math.round(21 * scale)}px 'Noto Sans Thai', sans-serif`;
+      const tw = c.measureText(text).width;
+      const x = 32 * scale;
+      const y = 138 * scale;
+      const bw = Math.min(tw + padX * 2, W * 0.72);
+      const bh = 42 * scale;
+
+      roundRectPath(c, x, y, bw, bh, 999);
+      c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      c.fill();
+      c.lineWidth = 1.5 * scale;
+      c.strokeStyle = 'rgba(255,255,255,0.28)';
+      c.stroke();
+
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'left';
+      c.textBaseline = 'middle';
+      c.fillText(text, x + padX, y + bh / 2 + 1 * scale, bw - padX * 2);
+      c.restore();
+    }
+
+    function segmentThaiText(text) {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        const seg = new Intl.Segmenter('th', { granularity: 'word' });
+        return Array.from(seg.segment(text), s => s.segment);
+      }
+      return Array.from(text);
+    }
+
+    function wrapCanvasLines(c, rawText, maxWidth) {
+      const paragraphs = rawText.split('\n');
+      const lines = [];
+      for (const p of paragraphs) {
+        if (!p.trim()) continue;
+        const tokens = segmentThaiText(p.trim());
+        let current = '';
+        for (const tok of tokens) {
+          const test = current + tok;
+          if (c.measureText(test).width > maxWidth && current.trim()) {
+            lines.push(current.trim());
+            current = tok.trimStart();
+          } else {
+            current = test;
+          }
+        }
+        if (current.trim()) lines.push(current.trim());
+      }
+      return lines;
+    }
+
+    function drawSceneTextOverlay(c, W, H, scale, scene, localTime) {
+      c.save();
+      // Pop-in entrance micro-animation (0.22s)
+      const pop = Math.min(1, localTime / 0.22);
+      const popScale = 0.92 + 0.08 * (1 - Math.pow(1 - pop, 3));
+
+      const fontSize = Math.round((scene.fontSize || 46) * scale);
+      const maxTextW = W * 0.78;
+      c.font = `800 ${fontSize}px 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+      const lines = wrapCanvasLines(c, scene.text || '', maxTextW);
+      const lineH = fontSize * 1.32;
+
+      const subFont = Math.round(25 * scale);
+      const hasSub = !!(scene.subtext && scene.subtext.trim());
+      const totalBlockH = lines.length * lineH + (hasSub ? subFont * 1.8 : 0);
+
+      let centerY = H * 0.26;
+      if (scene.textPos === 'center') centerY = H * 0.48;
+      else if (scene.textPos === 'lower') centerY = H * 0.65;
+
+      // Keep inside safe horizontal center slightly shifted left of right icon column
+      const centerX = W * 0.47;
+
+      c.translate(centerX, centerY);
+      c.scale(popScale, popScale);
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+
+      const styleMap = {
+        yellow_black: { bg: '#facc15', fg: '#09090b', stroke: null },
+        red_white: { bg: '#ef4444', fg: '#ffffff', stroke: null },
+        white_outline: { bg: null, fg: '#ffffff', stroke: '#09090b' },
+        glass_dark: { bg: 'rgba(9, 9, 11, 0.78)', fg: '#ffffff', stroke: null },
+        lime_pop: { bg: '#34d399', fg: '#022c22', stroke: null }
+      };
+      const st = styleMap[scene.textStyle] || styleMap.yellow_black;
+
+      let yCursor = -totalBlockH / 2 + lineH / 2;
+
+      lines.forEach(line => {
+        const tw = c.measureText(line).width;
+        if (st.bg) {
+          const padX = 22 * scale;
+          const padY = 10 * scale;
+          const bw = Math.min(tw + padX * 2, W * 0.84);
+          const bh = fontSize + padY * 2;
+          roundRectPath(c, -bw / 2, yCursor - bh / 2, bw, bh, 16 * scale);
+          c.fillStyle = st.bg;
+          c.shadowColor = 'rgba(0,0,0,0.38)';
+          c.shadowBlur = 16 * scale;
+          c.shadowOffsetY = 5 * scale;
+          c.fill();
+          c.shadowColor = 'transparent';
+        }
+
+        if (st.stroke) {
+          c.lineWidth = 10 * scale;
+          c.lineJoin = 'round';
+          c.strokeStyle = st.stroke;
+          c.strokeText(line, 0, yCursor);
+        }
+        c.fillStyle = st.fg;
+        c.fillText(line, 0, yCursor);
+        yCursor += lineH;
+      });
+
+      if (hasSub) {
+        yCursor += 10 * scale;
+        c.font = `700 ${subFont}px 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+        const subLines = wrapCanvasLines(c, scene.subtext.trim(), W * 0.76);
+        subLines.slice(0, 2).forEach(sl => {
+          const stw = c.measureText(sl).width;
+          const bw = stw + 26 * scale;
+          const bh = subFont + 14 * scale;
+          roundRectPath(c, -bw / 2, yCursor - bh / 2, bw, bh, 10 * scale);
+          c.fillStyle = 'rgba(0,0,0,0.68)';
+          c.fill();
+          c.fillStyle = '#fef08a';
+          c.fillText(sl, 0, yCursor);
+          yCursor += subFont * 1.38;
+        });
+      }
+
+      c.restore();
+    }
+
+    function drawBasketCtaSticker(c, W, H, scale, text, timeSec) {
+      c.save();
+      // Gentle attention bounce
+      const bounce = Math.sin(timeSec * 6.5) * 6 * scale;
+      const x = 30 * scale;
+      const y = H * 0.765 + bounce; // Right above TikTok's bottom-left basket anchor
+
+      c.font = `800 ${Math.round(25 * scale)}px 'Noto Sans Thai', sans-serif`;
+      const tw = c.measureText(text).width;
+      const iconW = 40 * scale;
+      const padX = 20 * scale;
+      const bw = Math.min(tw + iconW + padX * 2, W * 0.74);
+      const bh = 62 * scale;
+
+      const themes = {
+        tiktok_yellow: { bg1: '#f59e0b', bg2: '#facc15', fg: '#09090b', border: '#fef08a' },
+        tiktok_rose: { bg1: '#fe2c55', bg2: '#ff4d6d', fg: '#ffffff', border: '#fecdd3' },
+        dark_gold: { bg1: '#18181b', bg2: '#27272a', fg: '#facc15', border: '#facc15' }
+      };
+      const t = themes[state.ctaTheme] || themes.tiktok_yellow;
+
+      const grad = c.createLinearGradient(x, y, x + bw, y + bh);
+      grad.addColorStop(0, t.bg1);
+      grad.addColorStop(1, t.bg2);
+
+      roundRectPath(c, x, y, bw, bh, 18 * scale);
+      c.shadowColor = 'rgba(0,0,0,0.45)';
+      c.shadowBlur = 18 * scale;
+      c.shadowOffsetY = 6 * scale;
+      c.fillStyle = grad;
+      c.fill();
+      c.shadowColor = 'transparent';
+
+      c.lineWidth = 2.5 * scale;
+      c.strokeStyle = t.border;
+      c.stroke();
+
+      // Basket badge circle
+      const cx = x + 30 * scale;
+      const cy = y + bh / 2;
+      c.beginPath();
+      c.arc(cx, cy, 18 * scale, 0, Math.PI * 2);
+      c.fillStyle = 'rgba(255,255,255,0.22)';
+      c.fill();
+      c.font = `${Math.round(22 * scale)}px sans-serif`;
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText('🛒', cx, cy + 1 * scale);
+
+      // CTA text
+      c.font = `800 ${Math.round(24 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.fillStyle = t.fg;
+      c.textAlign = 'left';
+      c.fillText(text, x + 56 * scale, cy + 1 * scale, bw - 72 * scale);
+
+      // Down-left pointer triangle toward actual TikTok yellow basket
+      c.beginPath();
+      c.moveTo(x + 34 * scale, y + bh);
+      c.lineTo(x + 56 * scale, y + bh);
+      c.lineTo(x + 42 * scale, y + bh + 16 * scale);
+      c.closePath();
+      c.fillStyle = t.bg1;
+      c.fill();
+
+      c.restore();
+    }
+
+    function drawTikTokSafeZoneGuide(c, W, H, scale) {
+      c.save();
+      // Top UI bar danger zone (~10%)
+      c.fillStyle = 'rgba(239, 68, 68, 0.18)';
+      c.fillRect(0, 0, W, H * 0.095);
+
+      // Right action buttons column (~15% width, bottom 52%)
+      c.fillRect(W * 0.84, H * 0.42, W * 0.16, H * 0.50);
+
+      // Bottom TikTok Shop Basket + Caption zone (~18% height)
+      c.fillRect(0, H * 0.82, W, H * 0.18);
+
+      // Safe Box Outline (Green dashed)
+      c.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+      c.lineWidth = 2.5 * scale;
+      c.setLineDash([10 * scale, 8 * scale]);
+      c.strokeRect(18 * scale, H * 0.098, W * 0.81, H * 0.715);
+      c.setLineDash([]);
+
+      // Mock TikTok Right Icons (semi-transparent guide)
+      const iconX = W * 0.92;
+      const icons = ['👤', '❤️', '💬', '🔖', '↪️', '🎵'];
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.font = `${Math.round(28 * scale)}px sans-serif`;
+      icons.forEach((ic, idx) => {
+        const iy = H * (0.48 + idx * 0.075);
+        c.fillStyle = 'rgba(255,255,255,0.45)';
+        c.fillText(ic, iconX, iy);
+      });
+
+      // Mock TikTok Bottom-Left Yellow Basket Anchor (Guide Only)
+      roundRectPath(c, 26 * scale, H * 0.835, 290 * scale, 42 * scale, 8 * scale);
+      c.fillStyle = 'rgba(245, 158, 11, 0.55)';
+      c.fill();
+      c.font = `700 ${Math.round(18 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.fillStyle = '#ffffff';
+      c.textAlign = 'left';
+      c.fillText('🛍️ ตำแหน่งตะกร้า TikTok จริง', 40 * scale, H * 0.835 + 22 * scale);
+
+      // Top Guide Label
+      c.font = `700 ${Math.round(17 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      c.textAlign = 'center';
+      c.fillText('SAFE ZONE GUIDE (จะถูกซ่อนอัตโนมัติตอนส่งออก)', W / 2, H * 0.055);
+      c.restore();
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    // =========================================================================
+    // REAL-TIME VIDEO EXPORT (9:16 MP4 / WebM)
+    // =========================================================================
+    async function startExportVideo() {
+      if (state.isExporting) return;
+      const cfg = getBestRecorderConfig();
+      if (!cfg) {
+        alert('เบราว์เซอร์นี้ไม่รองรับการส่งออกวิดีโอ (MediaRecorder) กรุณาเปิดใน Chrome หรือ Edge รุ่นล่าสุดครับ');
+        return;
+      }
+
+      stopPlayback();
+      state.isExporting = true;
+      exportCancelRequested = false;
+
+      const [outW, outH] = document.getElementById('export-resolution').value.split('x').map(Number);
+      const bitrate = parseInt(document.getElementById('export-bitrate').value, 10) || 5000000;
+
+      const expCanvas = document.createElement('canvas');
+      expCanvas.width = outW;
+      expCanvas.height = outH;
+      const expCtx = expCanvas.getContext('2d');
+
+      const overlay = document.getElementById('export-overlay');
+      const progressBar = document.getElementById('export-progress-bar');
+      const percentText = document.getElementById('export-percent');
+      const detailText = document.getElementById('export-status-detail');
+      overlay.classList.remove('hidden');
+      progressBar.style.width = '0%';
+      percentText.textContent = '0%';
+      detailText.textContent = `กำลังเรนเดอร์ ${outW}×${outH} (.${cfg.ext.toUpperCase()})...`;
+
+      // Prepare stream (video + audio)
+      const videoStream = expCanvas.captureStream(30);
+      const ac = ensureAudioContext();
+      let audioDest = null;
+      const combinedTracks = [...videoStream.getVideoTracks()];
+
+      if (ac) {
+        audioDest = ac.createMediaStreamDestination();
+        audioDest.stream.getAudioTracks().forEach(t => combinedTracks.push(t));
+      }
+
+      const combinedStream = new MediaStream(combinedTracks);
+      const recorderOpts = { videoBitsPerSecond: bitrate };
+      if (cfg.mimeType) recorderOpts.mimeType = cfg.mimeType;
+
+      const chunks = [];
+      const recorder = new MediaRecorder(combinedStream, recorderOpts);
+      activeRecorder = recorder;
+      recorder.ondataavailable = e => {
+        if (e.data && e.data.size > 0) chunks.push(e.data);
+      };
+
+      const finishPromise = new Promise(resolve => {
+        recorder.onstop = () => resolve();
+      });
+
+      const total = getTotalDuration();
+      state.currentTime = 0;
+
+      // Reset any scene videos to trimStart and connect their audio to export destination
+      for (const sc of state.scenes) {
+        if (sc.mediaType === 'video' && sc.mediaEl) {
+          const vid = sc.mediaEl;
+          try { vid.currentTime = sc.trimStart || 0; } catch (e) {}
+          if (ac && audioDest) {
+            try {
+              if (!vid._srcNode) {
+                vid._srcNode = ac.createMediaElementSource(vid);
+                vid._gainNode = ac.createGain();
+                vid._srcNode.connect(vid._gainNode);
+              }
+              try { vid._gainNode.disconnect(); } catch (e) {}
+              vid._gainNode.gain.value = sc.videoMuted ? 0 : 1;
+              vid._gainNode.connect(audioDest);
+              vid._gainNode.connect(ac.destination);
+            } catch (e) {}
+          }
+        }
+      }
+
+      // Draw initial frame before starting recorder
+      renderFrameAt(expCtx, outW, outH, 0, { showSafeZone: false });
+      recorder.start(150);
+      if (audioDest) startAudioPlayback(audioDest);
+
+      const startTs = performance.now();
+
+      await new Promise(resolve => {
+        function step(now) {
+          if (exportCancelRequested) {
+            resolve();
+            return;
+          }
+          const elapsed = (now - startTs) / 1000;
+          state.currentTime = Math.min(elapsed, total);
+          syncVideoPlaybackState(true);
+
+          // Render clean frame (NO safe zone guide!)
+          renderFrameAt(expCtx, outW, outH, state.currentTime, { showSafeZone: false });
+          // Mirror onto visible preview canvas so user watches live render
+          ctx.drawImage(expCanvas, 0, 0, canvas.width, canvas.height);
+
+          const pct = Math.min(100, Math.round((state.currentTime / total) * 100));
+          progressBar.style.width = pct + '%';
+          percentText.textContent = pct + '%';
+
+          if (elapsed >= total) {
+            resolve();
+          } else {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      });
+
+      stopAudioPlayback();
+      pauseAllSceneVideos();
+      if (recorder.state !== 'inactive') recorder.stop();
+      await finishPromise;
+
+      overlay.classList.add('hidden');
+      state.isExporting = false;
+      activeRecorder = null;
+
+      if (!exportCancelRequested && chunks.length) {
+        const mime = cfg.mimeType || 'video/webm';
+        const blob = new Blob(chunks, { type: mime });
+        if (exportBlobUrl) URL.revokeObjectURL(exportBlobUrl);
+        exportBlobUrl = URL.createObjectURL(blob);
+
+        const filename = `tiktok_shop_9x16_${Date.now()}.${cfg.ext}`;
+        const dlLink = document.getElementById('export-download-link');
+        dlLink.href = exportBlobUrl;
+        dlLink.download = filename;
+
+        const sizeMb = (blob.size / (1024 * 1024)).toFixed(2);
+        document.getElementById('export-file-meta').textContent = `${outW}×${outH} • ${sizeMb} MB • .${cfg.ext.toUpperCase()}`;
+        document.getElementById('export-result-box').classList.remove('hidden');
+        document.getElementById('export-webm-hint').classList.toggle('hidden', cfg.ext === 'mp4');
+
+        const player = document.getElementById('export-preview-player');
+        player.src = exportBlobUrl;
+
+        // Auto-trigger download
+        dlLink.click();
+      }
+
+      state.currentTime = 0;
+      renderCurrentFrame();
+    }
+
+    function cancelExport() {
+      exportCancelRequested = true;
+    }
+
+    function previewExportedVideo() {
+      const player = document.getElementById('export-preview-player');
+      player.classList.toggle('hidden');
+      if (!player.classList.contains('hidden')) {
+        player.play().catch(() => {});
+      } else {
+        player.pause();
+      }
+    }
+
+    // =========================================================================
+    // SAVE / LOAD PROJECT JSON & CAPTION COPY
+    // =========================================================================
+    function saveProjectJson() {
+      const payload = {
+        version: 1,
+        ctaEnabled: state.ctaEnabled,
+        ctaText: state.ctaText,
+        ctaTiming: state.ctaTiming,
+        ctaTheme: state.ctaTheme,
+        topBadgeEnabled: state.topBadgeEnabled,
+        topBadgeText: state.topBadgeText,
+        progressBarEnabled: state.progressBarEnabled,
+        synthBeatEnabled: state.synthBeatEnabled,
+        audioVolume: state.audioVolume,
+        caption: document.getElementById('post-caption').value,
+        scenes: state.scenes.map(s => ({
+          role: s.role, duration: s.duration, text: s.text, subtext: s.subtext,
+          textStyle: s.textStyle, textPos: s.textPos, fontSize: s.fontSize,
+          motion: s.motion, fitMode: s.fitMode, filter: s.filter, transition: s.transition,
+          demoTheme: s.demoTheme
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `tiktok_clip_project_${Date.now()}.json`;
+      a.click();
+    }
+
+    function loadProjectJson(event) {
+      const file = event.target.files?.[0];
+      event.target.value = '';
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.scenes) || !data.scenes.length) return;
+          stopPlayback();
+          state.ctaEnabled = data.ctaEnabled ?? true;
+          state.ctaText = data.ctaText ?? state.ctaText;
+          state.ctaTiming = data.ctaTiming ?? 'last_half';
+          state.ctaTheme = data.ctaTheme ?? 'tiktok_yellow';
+          state.topBadgeEnabled = data.topBadgeEnabled ?? true;
+          state.topBadgeText = data.topBadgeText ?? state.topBadgeText;
+          state.progressBarEnabled = data.progressBarEnabled ?? true;
+          state.synthBeatEnabled = data.synthBeatEnabled ?? true;
+          state.audioVolume = data.audioVolume ?? 0.6;
+          state.caption = data.caption ?? '';
+          state.scenes = data.scenes.map(s => createDefaultScene(s));
+          state.activeSceneId = state.scenes[0].id;
+
+          document.getElementById('cta-enabled').checked = state.ctaEnabled;
+          document.getElementById('cta-text').value = state.ctaText;
+          document.getElementById('cta-timing').value = state.ctaTiming;
+          document.getElementById('cta-theme').value = state.ctaTheme;
+          document.getElementById('badge-enabled').checked = state.topBadgeEnabled;
+          document.getElementById('badge-text').value = state.topBadgeText;
+          document.getElementById('progress-bar-enabled').checked = state.progressBarEnabled;
+          document.getElementById('toggle-synth-beat').checked = state.synthBeatEnabled;
+          document.getElementById('audio-volume').value = state.audioVolume;
+          document.getElementById('audio-vol-val').textContent = Math.round(state.audioVolume * 100) + '%';
+          document.getElementById('post-caption').value = state.caption;
+
+          refreshUI();
+          seekToTime(0);
+        } catch (e) {
+          alert('ไม่สามารถอ่านไฟล์โปรเจกต์ได้ กรุณาตรวจสอบไฟล์ .json');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copyCaption() {
+      const txt = document.getElementById('post-caption').value;
+      navigator.clipboard?.writeText(txt).then(() => {
+        const btn = document.getElementById('btn-copy-caption');
+        btn.textContent = 'คัดลอกแล้ว ✓';
+        setTimeout(() => btn.textContent = 'คัดลอก', 1600);
+      });
+    }
+
+    // =========================================================================
+    // UI RENDERING & SYNC
+    // =========================================================================
+    function refreshUI() {
+      renderSceneList();
+      renderTimelineBars();
+      updateScrubberBounds();
+      syncEditorFromActiveScene();
+      runComplianceCheck();
+    }
+
+    function updateScrubberBounds() {
+      const total = getTotalDuration();
+      document.getElementById('timeline-scrubber').max = total;
+      document.getElementById('total-duration-text').textContent = total.toFixed(1);
+      document.getElementById('scene-count').textContent = state.scenes.length;
+    }
+
+    function renderSceneList() {
+      const container = document.getElementById('scene-list');
+      const roleLabels = { HOOK: '🔥 HOOK', DEMO: '✨ DEMO', PROOF: '✅ PROOF', CTA: '🛒 CTA' };
+      container.innerHTML = state.scenes.map((sc, idx) => {
+        const isActive = sc.id === state.activeSceneId;
+        const firstLine = (sc.text || '(ไม่มีข้อความ)').split('\n')[0];
+        const mediaTag = sc.mediaType === 'video' ? '🎥 วิดีโอ' : sc.mediaType === 'image' ? '🖼️ รูปภาพ' : '🎨 ตัวอย่าง';
+        return `
+          <div onclick="selectScene('${sc.id}')"
+            class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer transition space-y-1.5 ${isActive ? 'scene-active' : ''}">
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-semibold shrink-0">${idx + 1}</span>
+                <span class="text-xs font-bold truncate">${roleLabels[sc.role] || sc.role}</span>
+              </div>
+              <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${sc.duration.toFixed(1)}s</span>
+            </div>
+            <div class="text-xs truncate">${escapeHtml(firstLine)}</div>
+            <div class="flex items-center justify-between gap-1 pt-1 border-t border-[var(--border)]">
+              <span class="text-xs text-[var(--muted-foreground)] truncate">${mediaTag} • ${escapeHtml(sc.mediaName)}</span>
+              <div class="flex items-center gap-1 shrink-0" onclick="event.stopPropagation()">
+                <button type="button" onclick="moveScene('${sc.id}', -1)" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs hover:opacity-80 cursor-pointer" title="เลื่อนขึ้น">↑</button>
+                <button type="button" onclick="moveScene('${sc.id}', 1)" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs hover:opacity-80 cursor-pointer" title="เลื่อนลง">↓</button>
+                <button type="button" onclick="duplicateScene('${sc.id}')" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs hover:opacity-80 cursor-pointer" title="คัดลอกฉาก">⧉</button>
+                <button type="button" onclick="deleteScene('${sc.id}')" class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs hover:opacity-80 cursor-pointer" title="ลบฉาก">✕</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTimelineBars() {
+      const container = document.getElementById('timeline-bars');
+      const total = getTotalDuration();
+      const colors = ['var(--chart-1)', 'var(--chart-2)', 'var(--chart-3)', 'var(--chart-4)', 'var(--chart-5)', 'var(--chart-6)'];
+      container.innerHTML = state.scenes.map((sc, idx) => {
+        const pct = (sc.duration / total) * 100;
+        const isActive = sc.id === state.activeSceneId;
+        return `
+          <button type="button" onclick="selectScene('${sc.id}')" title="ฉาก ${idx + 1}: ${sc.role} (${sc.duration}s)"
+            style="width:${pct}%; background:${colors[idx % colors.length]}; opacity:${isActive ? 1 : 0.72};"
+            class="h-full rounded text-xs font-bold text-white truncate px-1 cursor-pointer transition hover:opacity-100">
+            ${idx + 1}.${sc.role}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function syncEditorFromActiveScene() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      const idx = state.scenes.findIndex(s => s.id === sc.id);
+      document.getElementById('editor-scene-title').textContent = `ฉากที่ ${idx + 1}`;
+      document.getElementById('ed-role').value = sc.role;
+      document.getElementById('ed-duration').value = sc.duration;
+      document.getElementById('ed-dur-val').textContent = sc.duration.toFixed(1) + ' วิ';
+      document.getElementById('ed-text').value = sc.text || '';
+      document.getElementById('ed-subtext').value = sc.subtext || '';
+      document.getElementById('ed-text-style').value = sc.textStyle || 'yellow_black';
+      document.getElementById('ed-text-pos').value = sc.textPos || 'top';
+      document.getElementById('ed-font-size').value = sc.fontSize || 46;
+      document.getElementById('ed-fontsize-val').textContent = sc.fontSize || 46;
+      document.getElementById('ed-motion').value = sc.motion || 'zoom_in';
+      document.getElementById('ed-fit').value = sc.fitMode || 'cover';
+      document.getElementById('ed-filter').value = sc.filter || 'none';
+      document.getElementById('ed-transition').value = sc.transition || 'fade';
+
+      const trimBox = document.getElementById('ed-video-trim-box');
+      if (sc.mediaType === 'video') {
+        trimBox.classList.remove('hidden');
+        const maxTrim = Math.max(0, (sc.videoDuration || 10) - 1);
+        document.getElementById('ed-trim-start').max = maxTrim.toFixed(1);
+        document.getElementById('ed-trim-start').value = sc.trimStart || 0;
+        document.getElementById('ed-trim-info').textContent = `เริ่ม ${(sc.trimStart || 0).toFixed(1)} วิ (ยาวเต็ม ${(sc.videoDuration || 0).toFixed(1)} วิ)`;
+        document.getElementById('ed-video-muted').checked = !!sc.videoMuted;
+      } else {
+        trimBox.classList.add('hidden');
+      }
+    }
+
+    function setRightTab(tab) {
+      ['scene', 'cta', 'audio'].forEach(t => {
+        document.getElementById('rtab-' + t).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.rtab-btn').forEach(btn => {
+        const active = btn.dataset.rtab === tab;
+        btn.className = `rtab-btn py-1.5 rounded-lg text-xs cursor-pointer ${active ? 'font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]' : 'font-medium text-[var(--muted-foreground)]'}`;
+      });
+    }
+
+    function setMobileTab(tab) {
+      const map = { preview: 'panel-preview', scenes: 'panel-scenes', editor: 'panel-editor', tools: 'panel-editor' };
+      ['panel-preview', 'panel-scenes', 'panel-editor'].forEach(id => {
+        const el = document.getElementById(id);
+        if (map[tab] === id) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      if (tab === 'editor') setRightTab('scene');
+      if (tab === 'tools') setRightTab('audio');
+
+      document.querySelectorAll('.mob-tab-btn').forEach(btn => {
+        const active = btn.dataset.mobTab === tab;
+        btn.className = `mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)]'}`;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    init();
+  </script>
+</body>
+</html>
