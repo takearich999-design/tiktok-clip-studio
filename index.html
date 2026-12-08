@@ -62,15 +62,19 @@
           </div>
         </div>
 
-        <!-- Studio Mode Switcher -->
+        <!-- Studio Mode Switcher (3-in-1) -->
         <div class="flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
           <button id="mode-btn-shop" type="button" onclick="switchStudioMode('shop')"
-            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">
+            class="px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer transition">
             🛒 ปักตะกร้า
           </button>
           <button id="mode-btn-horror" type="button" onclick="switchStudioMode('horror')"
             class="px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer transition">
-            👻 เรื่องหลอน 60 วิ
+            👻 หลอน 60 วิ
+          </button>
+          <button id="mode-btn-drama" type="button" onclick="switchStudioMode('drama')"
+            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">
+            🎭 ละครซีรีส์ (นายจ๋อง)
           </button>
         </div>
 
@@ -96,7 +100,7 @@
           <button id="btn-export-top" type="button" onclick="startExportVideo()"
             class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
             <span id="export-top-icon">⬇</span>
-            <span id="export-top-label">ส่งออกคลิป 9:16</span>
+            <span id="export-top-label">ส่งออกคลิป</span>
           </button>
         </div>
       </div>
@@ -106,8 +110,8 @@
     <nav class="lg:hidden sticky top-[57px] z-20 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 overflow-x-auto whitespace-nowrap flex gap-1.5">
       <button type="button" data-mob-tab="preview" onclick="setMobileTab('preview')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">พรีวิว &amp; ส่งออก</button>
       <button type="button" data-mob-tab="scenes" onclick="setMobileTab('scenes')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ฉาก &amp; มีเดีย</button>
-      <button type="button" data-mob-tab="editor" onclick="setMobileTab('editor')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ข้อความ &amp; ตะกร้า</button>
-      <button type="button" data-mob-tab="tools" onclick="setMobileTab('tools')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">เทมเพลต &amp; เสียง</button>
+      <button type="button" data-mob-tab="editor" onclick="setMobileTab('editor')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ตัวละคร &amp; ข้อความ</button>
+      <button type="button" data-mob-tab="tools" onclick="setMobileTab('tools')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">เสียง &amp; กฎ</button>
     </nav>
 
     <!-- Main 3-Column Studio Workspace -->
@@ -117,7 +121,7 @@
       <section id="panel-scenes" class="mob-panel hidden lg:flex flex-col gap-3 lg:col-span-3">
         <!-- Quick Media Dropzone -->
         <div id="dropzone" class="bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-3.5 text-center transition">
-          <div class="text-xs font-semibold mb-1">เพิ่มรูปสินค้า / ภาพ AI หรือ คลิปวิดีโอ</div>
+          <div class="text-xs font-semibold mb-1">เพิ่มรูปตัวละคร / ภาพ AI หรือ คลิป MP4</div>
           <p class="text-xs text-[var(--muted-foreground)] mb-2.5">ลากไฟล์มาวาง หรือกดเลือก (JPG, PNG, MP4, WebM)</p>
           <div class="flex flex-wrap justify-center gap-2">
             <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90 transition">
@@ -126,7 +130,7 @@
             </label>
             <button type="button" onclick="addBlankDemoScene()"
               class="px-3 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
-              + ฉากข้อความ/กราฟิก
+              + ฉากใหม่
             </button>
           </div>
         </div>
@@ -138,30 +142,34 @@
               <h2 class="text-xs font-bold uppercase tracking-wide">ลำดับฉาก (Storyboard)</h2>
               <p class="text-xs text-[var(--muted-foreground)]"><span id="scene-count">0</span> ฉาก • รวม <span id="total-duration-text" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0.0</span> วิ</p>
             </div>
-            <button type="button" onclick="loadTemplatePreset('horror_ep01')"
-              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="โหลดตอนที่ 1 เรื่องหลอน 60 วิ พร้อมภาพจริง">
-              👻 โหลด EP.01
+            <button type="button" onclick="switchStudioMode('drama')"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="โหลดละครซีรีส์ หอพักลุงมั่น EP.1">
+              🎭 โหลด EP.1
             </button>
           </div>
 
-          <div id="scene-list" class="flex flex-col gap-2 max-h-[420px] overflow-y-auto thin-scroll pr-0.5"></div>
+          <div id="scene-list" class="flex flex-col gap-2 max-h-[380px] overflow-y-auto thin-scroll pr-0.5"></div>
         </div>
 
         <!-- Script-to-Scenes Quick Importer -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wide">✍️ วางสคริปต์ ➔ แบ่งฉากอัตโนมัติ</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wide">✍️ วางบทสนทนา/สคริปต์ ➔ แบ่งฉากอัตโนมัติ</h2>
           </div>
-          <textarea id="quick-script-input" rows="3" placeholder="วางบทเล่าเรื่องที่นี่ (เว้นบรรทัดว่าง 1 บรรทัดเพื่อแยกฉาก)&#10;&#10;ฉาก 1: ประโยคเปิดเรื่อง...&#10;&#10;ฉาก 2: เหตุการณ์ต่อมา..."
+          <textarea id="quick-script-input" rows="4" placeholder="รองรับบทพูดแยกตัวละคร (บรรทัดละ 1 ฉาก):&#10;ตูน: ห้อง 302 เดือนละ 900 จริงดิลุง?!&#10;ลุงมั่น: จริงครับ แต่ห้ามเปิดดูใต้เตียงนะ&#10;พี่แหวว: รองเท้าใครวางเบี้ยว..."
             class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
-          <div class="flex gap-1.5">
+          <div class="grid grid-cols-3 gap-1">
+            <button type="button" onclick="importScriptToScenes('drama')"
+              class="px-2 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              🎭 ละครซีรีส์
+            </button>
             <button type="button" onclick="importScriptToScenes('horror')"
-              class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
-              สร้างฉากเรื่องหลอน
+              class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
+              👻 หลอน 60 วิ
             </button>
             <button type="button" onclick="importScriptToScenes('shop')"
-              class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
-              สร้างฉากขายของ
+              class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
+              🛒 ขายของ
             </button>
           </div>
         </div>
@@ -170,9 +178,13 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
           <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปพร้อมใช้ (1 คลิก)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
-            <button type="button" onclick="switchStudioMode('horror')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer">
-              <div class="text-xs font-semibold">👻 EP.01 เสียงเคาะประตูตี 3 (58 วิ • ภาพจริง 6 ฉาก!)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">ฟิล์มมืด 35mm + ฟ้าผ่า + เสียงหลอน/หัวใจเต้นพร้อมเรนเดอร์</div>
+            <button type="button" onclick="switchStudioMode('drama')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer">
+              <div class="text-xs font-semibold">🎭 หอพักลุงมั่น 900 บาท EP.1 (สไตล์นายจ๋อง!)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ละครผี-ตลกร้าย 2D แยกสีตัวละคร + จอสั่น + Cliffhanger</div>
+            </button>
+            <button type="button" onclick="switchStudioMode('horror')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">👻 EP.01 เสียงเคาะประตูตี 3 (58 วิ • 35mm)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">เรื่องเล่าหลอนฟิล์มมืด + ภาพจริง 6 ฉาก + ฟ้าผ่า</div>
             </button>
             <button type="button" onclick="loadTemplatePreset('dog_treats')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
               <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ • ปักตะกร้า)</div>
@@ -182,35 +194,37 @@
               <div class="text-xs font-semibold">🏠 ของใช้แก้ปัญหาในบ้าน (16 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ขยี้ปัญหา ➔ ใช้จริงเปรียบเทียบ ➔ กดตะกร้า</div>
             </button>
-            <button type="button" onclick="loadTemplatePreset('food_snack')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">🍪 ขนม/อาหารแพ็กสดใหม่ (14 วิ • ปักตะกร้า)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">ซูมเนื้อกรอบน่ากิน ➔ แพ็กใหม่ทุกวัน ➔ ตะกร้า</div>
-            </button>
           </div>
         </div>
       </section>
 
-      <!-- CENTER COLUMN: Live 9:16 Canvas Preview + Transport + Export (lg:col-span-5) -->
+      <!-- CENTER COLUMN: Live 9:16 / 16:9 Canvas Preview + Transport + Export (lg:col-span-5) -->
       <section id="panel-preview" class="mob-panel flex flex-col items-center gap-3 lg:col-span-5">
-        <!-- Preview Top Controls -->
-        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
-          <label class="flex items-center gap-2 text-xs font-medium cursor-pointer select-none">
-            <input id="toggle-safezone" type="checkbox" checked onchange="renderCurrentFrame()" class="rounded" />
-            <span>แสดงกรอบ TikTok Safe Zone</span>
-          </label>
+        <!-- Preview Top Controls (Aspect Ratio + Safe Zone) -->
+        <div class="w-full max-w-[520px] bg-[var(--card)] border border-[var(--border)] rounded-xl px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <div class="flex items-center p-0.5 rounded-md bg-[var(--content)] border border-[var(--border)]">
+              <button id="ar-btn-9x16" type="button" onclick="setAspectRatio('9:16')" class="px-2 py-0.5 rounded text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">📱 9:16</button>
+              <button id="ar-btn-16x9" type="button" onclick="setAspectRatio('16:9')" class="px-2 py-0.5 rounded text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer">🖥️ 16:9</button>
+            </div>
+            <label id="safezone-label-wrap" class="flex items-center gap-1.5 text-xs font-medium cursor-pointer select-none">
+              <input id="toggle-safezone" type="checkbox" checked onchange="renderCurrentFrame()" class="rounded" />
+              <span>Safe Zone</span>
+            </label>
+          </div>
           <div class="flex items-center gap-1.5 text-xs text-[var(--muted-foreground)]">
-            <span id="active-scene-badge" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-medium text-[var(--foreground)]">ฉาก 1/4</span>
-            <span id="time-readout" class="font-mono tabular-nums text-[var(--foreground)]">0.0 / 15.0s</span>
+            <span id="active-scene-badge" class="px-2 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-medium text-[var(--foreground)]">ฉาก 1/6</span>
+            <span id="time-readout" class="font-mono tabular-nums text-[var(--foreground)]">0.0 / 35.0s</span>
           </div>
         </div>
 
-        <!-- 9:16 Stage Wrapper -->
-        <div class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black">
+        <!-- Stage Wrapper (adapts dynamically between 9:16 and 16:9) -->
+        <div id="stage-wrapper" class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200">
           <canvas id="preview-canvas" width="720" height="1280" class="w-full h-full block"></canvas>
 
           <!-- Exporting Overlay -->
           <div id="export-overlay" class="hidden absolute inset-0 bg-black/80 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center text-white z-20">
-            <div class="text-sm font-bold mb-1">กำลังเรนเดอร์คลิป 9:16...</div>
+            <div class="text-sm font-bold mb-1">กำลังเรนเดอร์คลิปวิดีโอ...</div>
             <div id="export-status-detail" class="text-xs text-white/80 mb-3">กำลังบันทึกภาพและเสียงแบบเรียลไทม์</div>
             <div class="w-full h-2.5 bg-white/20 rounded-full overflow-hidden mb-2">
               <div id="export-progress-bar" class="h-full bg-emerald-400 transition-all duration-150" style="width: 0%"></div>
@@ -223,7 +237,7 @@
         </div>
 
         <!-- Playback & Scrubber Bar -->
-        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="w-full max-w-[520px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
           <div class="flex items-center gap-2">
             <button id="btn-play-toggle" type="button" onclick="togglePlayback()"
               class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold min-w-[84px] hover:opacity-90 transition cursor-pointer">
@@ -233,7 +247,7 @@
               class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="กลับจุดเริ่มต้น">
               ⏮
             </button>
-            <input id="timeline-scrubber" type="range" min="0" max="15" step="0.05" value="0" oninput="onScrubTimeline(this.value)"
+            <input id="timeline-scrubber" type="range" min="0" max="35" step="0.05" value="0" oninput="onScrubTimeline(this.value)"
               class="flex-1 min-w-0 cursor-pointer" />
           </div>
 
@@ -242,7 +256,7 @@
         </div>
 
         <!-- Export Settings & Result Box -->
-        <div class="w-full max-w-[420px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="w-full max-w-[520px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="text-xs font-bold">ตั้งค่าส่งออกวิดีโอ (Export)</div>
             <span id="codec-support-badge" class="text-xs text-[var(--muted-foreground)] font-mono">ตรวจจับ Codec...</span>
@@ -251,7 +265,7 @@
             <label class="text-xs space-y-1">
               <span class="text-[var(--muted-foreground)]">ความละเอียด</span>
               <select id="export-resolution" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
-                <option value="720x1280" selected>720×1280 (HD เร็ว/ชัด)</option>
+                <option value="720x1280" selected>720×1280 (HD 9:16 เร็ว/ชัด)</option>
                 <option value="1080x1920">1080×1920 (Full HD 9:16)</option>
               </select>
             </label>
@@ -266,7 +280,7 @@
           </div>
           <button id="btn-export-main" type="button" onclick="startExportVideo()"
             class="w-full py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer">
-            ⬇ เรนเดอร์และดาวน์โหลดคลิป 9:16 (ซ่อนกรอบ Safe Zone อัตโนมัติ)
+            ⬇ เรนเดอร์และดาวน์โหลดวิดีโอ (ซ่อนกรอบ Safe Zone อัตโนมัติ)
           </button>
 
           <!-- Exported File Download Card -->
@@ -344,15 +358,35 @@
             </label>
           </div>
 
+          <!-- Character Speaker & Color (Drama / นายจ๋อง Style) -->
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">🎭 ตัวละครที่พูด (แยกสีซับแบบละครซีรีส์)</span>
+              <input id="ed-speaker-color" type="color" value="#facc15" oninput="updateActiveScene('speakerColor', this.value)"
+                class="w-6 h-5 rounded border border-[var(--border)] bg-transparent cursor-pointer" title="เลือกสีประจำตัวละคร" />
+            </div>
+            <div class="flex gap-1.5">
+              <input id="ed-speaker" type="text" oninput="updateActiveScene('speaker', this.value)" placeholder="ชื่อตัวละคร เช่น ตูน, ลุงมั่น, พี่แหวว (เว้นว่างได้)"
+                class="flex-1 min-w-0 px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs" />
+            </div>
+            <div class="flex flex-wrap gap-1">
+              <button type="button" onclick="applySpeakerPreset('ตูน', '#facc15')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟨 ตูน</button>
+              <button type="button" onclick="applySpeakerPreset('ลุงมั่น', '#38bdf8')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟦 ลุงมั่น</button>
+              <button type="button" onclick="applySpeakerPreset('พี่แหวว', '#fb7185')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟥 พี่แหวว</button>
+              <button type="button" onclick="applySpeakerPreset('ผู้บรรยาย', '#e2e8f0')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">⬜ ผู้บรรยาย</button>
+              <button type="button" onclick="applySpeakerPreset('', '#facc15')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer hover:opacity-80">ซ่อนชื่อ</button>
+            </div>
+          </div>
+
           <!-- Hook / Subtitle Text -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <label for="ed-text" class="text-xs font-semibold">ข้อความพาดหัว / ซับไตเติลบนจอ</label>
+              <label for="ed-text" class="text-xs font-semibold">บทพูด / ข้อความพาดหัวบนจอ</label>
               <span class="text-xs text-[var(--muted-foreground)]">เว้นบรรทัดได้ (Enter)</span>
             </div>
-            <textarea id="ed-text" rows="2" oninput="updateActiveScene('text', this.value)" placeholder="พิมพ์ข้อความดึงดูดสายตา เช่น หมาที่บ้านกินยาก ต้องลองตัวนี้!"
+            <textarea id="ed-text" rows="2" oninput="updateActiveScene('text', this.value)" placeholder="พิมพ์บทพูดหรือข้อความดึงดูดสายตา..."
               class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
-            <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรองสั้นๆ (ไม่บังคับ) เช่น เนื้อแท้ หอมมาก แพ็กใหม่ทุกวัน"
+            <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรอง / เสียงเอฟเฟกต์ (ไม่บังคับ) เช่น (เสียงประตูเอี๊ยด...)"
               class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
           </div>
 
@@ -361,6 +395,7 @@
             <label class="text-xs space-y-1">
               <span class="text-[var(--muted-foreground)]">สไตล์ป้ายข้อความ</span>
               <select id="ed-text-style" onchange="updateActiveScene('textStyle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="drama_dialogue">🎭 ซับละครแยกตัวละคร (สไตล์นายจ๋อง)</option>
                 <option value="yellow_black">🟨 ป้ายเหลือง-ตัวดำ (ไวรัล)</option>
                 <option value="red_white">🟥 ป้ายแดง-ตัวขาว (เร่งด่วน)</option>
                 <option value="white_outline">⬜ ตัวขาวขอบดำ (คลีน)</option>
@@ -392,6 +427,7 @@
                 <option value="zoom_out">🔎 ซูมออกเปิดมุมกว้าง</option>
                 <option value="pan_right">➡ เลื่อนภาพซ้ายไปขวา</option>
                 <option value="punch">⚡ กระตุกซูมเปิดฉาก (Punch)</option>
+                <option value="shake">💥 จอสั่นตกใจ (Camera Shake)</option>
                 <option value="static">⏸ ภาพนิ่ง</option>
               </select>
             </label>
@@ -552,20 +588,21 @@
     // STATE & DATA MODEL
     // =========================================================================
     const state = {
-      studioMode: 'shop',
+      studioMode: 'drama',
+      aspectRatio: '9:16',
       scenes: [],
       activeSceneId: null,
       currentTime: 0,
       isPlaying: false,
       isExporting: false,
-      ctaEnabled: true,
+      ctaEnabled: false,
       ctaText: 'พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇',
       ctaTiming: 'last_half',
       ctaTheme: 'tiktok_yellow',
       topBadgeEnabled: true,
-      topBadgeText: 'รีวิวจากของจริง • ส่งไวจากไทย',
+      topBadgeText: 'หอพักลุงมั่น 900 บาท • EP.1',
       progressBarEnabled: true,
-      synthMode: 'upbeat',
+      synthMode: 'horror_drone',
       audioVolume: 0.6,
       bgmAudio: null,
       bgmFileName: '',
@@ -586,9 +623,85 @@
     const ctx = canvas.getContext('2d');
 
     // =========================================================================
-    // PRESET TEMPLATES (TikTok Shop + Horror 60s AI Storytelling)
+    // PRESET TEMPLATES (Drama / นายจ๋อง Style + Horror 60s + TikTok Shop)
     // =========================================================================
     const PRESETS = {
+      drama_ep01: {
+        mode: 'drama',
+        ctaEnabled: false,
+        synthMode: 'horror_drone',
+        topBadgeText: 'หอพักลุงมั่น 900 บาท • EP.1 ห้อง 302',
+        ctaText: 'กดติดตามรอ EP.2 คืนนี้! 👻',
+        caption: 'เช่าหอพักห้อง 302 เดือนละ 900 บาท… ถูกจนน่าสงสัย แต่ลุงเจ้าของหอพูดกฎแปลกๆ ทิ้งท้ายไว้ข้อหนึ่ง! 🔑😱 ใครเดาออกว่าคืนแรกตูนจะเจออะไร คอมเมนต์รอลุ้น EP.2 ได้เลย!\n\n#หอพักลุงมั่น #ละครผีAI #การ์ตูนผี #เรื่องหลอน #ซีรีส์ผี #TikTokเรื่องเล่า',
+        scenes: [
+          {
+            role: 'HOOK', duration: 5.5,
+            speaker: 'ตูน', speakerColor: '#facc15',
+            imageUrl: './assets/drama_ep01/01_toon_hallway.jpg',
+            mediaName: 'EP1_01_ตูนหน้าห้อง302.jpg',
+            text: 'เดี๋ยวนะลุง… ห้อง 302 เดือนละ 900 จริงดิ?!\nทำไมมันถูกกว่าค่ากาแฟผมอีกอะ!',
+            subtext: '(ไฟทางเดินกะพริบ... แป๊บๆ)',
+            textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
+            motion: 'punch', fitMode: 'cover', filter: 'crisp', transition: 'cut',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#facc15', emoji: '😰', label: 'ตูน หน้าห้อง 302' }
+          },
+          {
+            role: 'SETUP', duration: 6.5,
+            speaker: 'ลุงมั่น', speakerColor: '#38bdf8',
+            imageUrl: './assets/drama_ep01/02_uncle_man.jpg',
+            mediaName: 'EP1_02_ลุงมั่นยิ้มแปลกๆ.jpg',
+            text: 'จริงสิไอ้หนุ่ม แถมฟรีน้ำไฟด้วยนะ…\nแต่ห้องนี้เปลี่ยนคนเช่ามา 19 คนแล้ว',
+            subtext: '(ลุงยิ้มมุมปากแบบใจดี... แต่เย็นยะเยือก)',
+            textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_film', transition: 'cut',
+            demoTheme: { bg1: '#0f172a', bg2: '#020617', accent: '#38bdf8', emoji: '👴', label: 'ลุงมั่น เจ้าของหอ' }
+          },
+          {
+            role: 'SETUP', duration: 5.5,
+            speaker: 'ตูน', speakerColor: '#facc15',
+            imageUrl: './assets/drama_ep01/01_toon_hallway.jpg',
+            mediaName: 'EP1_01_ตูนหน้าห้อง302.jpg',
+            text: '19 คน?! เพราะผีดุเหรอลุง?\nไม่เป็นไร ผมงกกว่าผี เอาเลยครับ!',
+            subtext: 'สายประหยัดไม่เคยกลัวอะไรนอกจากสิ้นเดือน',
+            textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
+            motion: 'shake', fitMode: 'cover', filter: 'crisp', transition: 'cut',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#facc15', emoji: '😅', label: 'ตูน ปากเก่ง' }
+          },
+          {
+            role: 'PROOF', duration: 6.5,
+            speaker: 'ลุงมั่น', speakerColor: '#38bdf8',
+            imageUrl: './assets/drama_ep01/02_uncle_man.jpg',
+            mediaName: 'EP1_02_ลุงมั่นยิ้มแปลกๆ.jpg',
+            text: 'งั้นจำกฎไว้ข้อเดียว…\n"ห้ามถอดรองเท้าเบี้ยวหน้าห้องน้ำเด็ดขาด"',
+            subtext: 'เขาเป็นคนเจ้าระเบียบมากนะไอ้หนุ่ม...',
+            textStyle: 'drama_dialogue', textPos: 'lower', fontSize: 38,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_thunder', transition: 'fade',
+            demoTheme: { bg1: '#0f172a', bg2: '#020617', accent: '#38bdf8', emoji: '🔑', label: 'กฎห้อง 302' }
+          },
+          {
+            role: 'TWIST', duration: 6.5,
+            speaker: 'พี่แหวว', speakerColor: '#fb7185',
+            imageUrl: './assets/ep01/scene_05_room.jpg',
+            mediaName: 'EP1_05_พื้นห้องมืดตี2.jpg',
+            text: 'ตี 02:15 น. ... "น้องตูน…\nรองเท้าแตะข้างซ้าย… วางเบี้ยวไป 3 เซนนะ"',
+            subtext: '(เสียงกระซิบดังมาจากข้างเตียง...)',
+            textStyle: 'drama_dialogue', textPos: 'center', fontSize: 40,
+            motion: 'shake', fitMode: 'cover', filter: 'horror_thunder', transition: 'flash',
+            demoTheme: { bg1: '#271216', bg2: '#09090b', accent: '#fb7185', emoji: '👻', label: 'พี่แหวว ผีเจ้าระเบียบ' }
+          },
+          {
+            role: 'OUTRO', duration: 5.5,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_01_door.jpg',
+            mediaName: 'EP1_06_ประตูห้อง302.jpg',
+            text: 'คืนแรกก็โดนทักซะแล้ว…\nตูนจะจัดรองเท้า หรือวิ่งหนี?',
+            subtext: 'โปรดติดตาม EP.2 • กดติดตามไว้เลย!',
+            textStyle: 'horror_blood', textPos: 'center', fontSize: 40,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#09090b', bg2: '#020617', accent: '#ef4444', emoji: '🚪', label: 'โปรดติดตาม EP.2' }
+          }
+        ]
+      },
       horror_ep01: {
         mode: 'horror',
         ctaEnabled: false,
@@ -822,25 +935,77 @@
       detectCodecSupport();
       setupDropzone();
       const params = new URLSearchParams(window.location.search);
-      const initialMode = params.get('mode') === 'shop' ? 'shop' : 'horror';
+      const qMode = params.get('mode');
+      const initialMode = (qMode === 'shop' || qMode === 'horror' || qMode === 'drama') ? qMode : 'drama';
       switchStudioMode(initialMode);
       window.addEventListener('themechange', () => renderCurrentFrame());
     }
 
+    function updateModeButtonsUI() {
+      ['shop', 'horror', 'drama'].forEach(m => {
+        const btn = document.getElementById('mode-btn-' + m);
+        if (!btn) return;
+        const active = state.studioMode === m;
+        btn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      });
+    }
+
     function switchStudioMode(mode) {
-      state.studioMode = mode === 'horror' ? 'horror' : 'shop';
-      const btnShop = document.getElementById('mode-btn-shop');
-      const btnHorror = document.getElementById('mode-btn-horror');
-      if (btnShop && btnHorror) {
-        const isHorror = state.studioMode === 'horror';
-        btnShop.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${!isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
-        btnHorror.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
-      }
-      if (state.studioMode === 'horror') {
+      state.studioMode = (mode === 'horror' || mode === 'drama') ? mode : 'shop';
+      updateModeButtonsUI();
+      if (state.studioMode === 'drama') {
+        loadTemplatePreset('drama_ep01');
+      } else if (state.studioMode === 'horror') {
         loadTemplatePreset('horror_ep01');
       } else {
         loadTemplatePreset('dog_treats');
       }
+    }
+
+    function setAspectRatio(ratio) {
+      state.aspectRatio = ratio === '16:9' ? '16:9' : '9:16';
+      const isWide = state.aspectRatio === '16:9';
+      canvas.width = isWide ? 1280 : 720;
+      canvas.height = isWide ? 720 : 1280;
+
+      const wrap = document.getElementById('stage-wrapper');
+      if (wrap) {
+        wrap.className = isWide
+          ? 'relative w-full max-w-[520px] aspect-[16/9] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200'
+          : 'relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200';
+      }
+
+      const b9 = document.getElementById('ar-btn-9x16');
+      const b16 = document.getElementById('ar-btn-16x9');
+      if (b9 && b16) {
+        b9.className = `px-2 py-0.5 rounded text-xs font-semibold cursor-pointer ${!isWide ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+        b16.className = `px-2 py-0.5 rounded text-xs font-semibold cursor-pointer ${isWide ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      }
+
+      const resSel = document.getElementById('export-resolution');
+      if (resSel) {
+        resSel.innerHTML = isWide
+          ? '<option value="1280x720" selected>1280×720 (HD 16:9 YouTube)</option><option value="1920x1080">1920×1080 (Full HD 16:9)</option>'
+          : '<option value="720x1280" selected>720×1280 (HD 9:16 TikTok)</option><option value="1080x1920">1080×1920 (Full HD 9:16)</option>';
+      }
+
+      const szWrap = document.getElementById('safezone-label-wrap');
+      if (szWrap) szWrap.classList.toggle('hidden', isWide);
+
+      renderCurrentFrame();
+    }
+
+    function applySpeakerPreset(name, color) {
+      const sc = getActiveScene();
+      if (!sc) return;
+      sc.speaker = name;
+      sc.speakerColor = color;
+      const inp = document.getElementById('ed-speaker');
+      const col = document.getElementById('ed-speaker-color');
+      if (inp) inp.value = name;
+      if (col) col.value = color;
+      renderSceneList();
+      renderCurrentFrame();
     }
 
     function detectCodecSupport() {
@@ -880,24 +1045,19 @@
       const preset = PRESETS[key] || PRESETS.dog_treats;
       state.studioMode = preset.mode || 'shop';
       state.ctaEnabled = preset.ctaEnabled !== undefined ? preset.ctaEnabled : true;
-      state.synthMode = preset.synthMode || (state.studioMode === 'horror' ? 'horror_drone' : 'upbeat');
+      state.synthMode = preset.synthMode || (state.studioMode === 'shop' ? 'upbeat' : 'horror_drone');
       state.topBadgeText = preset.topBadgeText;
       state.ctaText = preset.ctaText;
       state.caption = preset.caption;
-
-      const btnShop = document.getElementById('mode-btn-shop');
-      const btnHorror = document.getElementById('mode-btn-horror');
-      if (btnShop && btnHorror) {
-        const isHorror = state.studioMode === 'horror';
-        btnShop.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${!isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
-        btnHorror.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
-      }
+      updateModeButtonsUI();
 
       state.scenes = preset.scenes.map(s => ({
         id: uid(),
         mediaType: 'demo',
         mediaEl: null,
         mediaName: s.mediaName || 'ภาพตัวอย่าง (กดเปลี่ยนได้)',
+        speaker: s.speaker || '',
+        speakerColor: s.speakerColor || '#facc15',
         trimStart: 0,
         videoDuration: 0,
         videoMuted: false,
@@ -917,7 +1077,7 @@
       refreshUI();
       renderCurrentFrame();
 
-      // Asynchronously load preset images if defined (e.g., Horror EP01 real AI scenes)
+      // Asynchronously load preset images if defined
       const loadJobs = state.scenes.map(async sc => {
         if (!sc.imageUrl) return;
         try {
@@ -937,43 +1097,73 @@
       const box = document.getElementById('quick-script-input');
       const raw = (box?.value || '').trim();
       if (!raw) {
-        alert('กรุณาวางข้อความสคริปต์ก่อนครับ (เว้น 1 บรรทัดว่างเพื่อแยกแต่ละฉาก)');
+        alert('กรุณาวางข้อความสคริปต์ก่อนครับ (ใส่รูปแบบ "ชื่อตัวละคร: บทพูด" บรรทัดละ 1 ฉากได้เลย)');
         return;
       }
       stopPlayback();
-      const blocks = raw.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
-      const finalBlocks = blocks.length > 1 ? blocks : raw.split('\n').map(b => b.trim()).filter(Boolean);
+      const blocks = mode === 'drama'
+        ? raw.split('\n').map(b => b.trim()).filter(Boolean)
+        : (raw.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean));
+      const finalBlocks = blocks.length > 0 ? blocks : raw.split('\n').map(b => b.trim()).filter(Boolean);
+      const isDrama = mode === 'drama';
       const isHorror = mode === 'horror';
       const motions = ['zoom_in', 'pan_right', 'zoom_out', 'punch'];
+      const speakerPalette = ['#facc15', '#38bdf8', '#fb7185', '#34d399', '#c084fc', '#fb923c'];
+      const knownSpeakers = { 'ตูน': '#facc15', 'ลุงมั่น': '#38bdf8', 'พี่แหวว': '#fb7185', 'ผู้บรรยาย': '#e2e8f0' };
+      let nextColorIdx = 0;
 
-      state.studioMode = isHorror ? 'horror' : 'shop';
-      state.ctaEnabled = !isHorror;
-      state.synthMode = isHorror ? 'horror_drone' : 'upbeat';
+      state.studioMode = isDrama ? 'drama' : (isHorror ? 'horror' : 'shop');
+      state.ctaEnabled = mode === 'shop';
+      state.synthMode = mode === 'shop' ? 'upbeat' : 'horror_drone';
+      updateModeButtonsUI();
       document.getElementById('cta-enabled').checked = state.ctaEnabled;
       const synthSel = document.getElementById('synth-sound-mode');
       if (synthSel) synthSel.value = state.synthMode;
 
-      state.scenes = finalBlocks.map((txt, idx) => {
+      state.scenes = finalBlocks.map((line, idx) => {
         const isFirst = idx === 0;
         const isLast = idx === finalBlocks.length - 1;
-        const estDur = Math.min(14, Math.max(3.5, Math.round((txt.length / 10) * 2) / 2));
-        const role = isHorror
+        let speaker = '';
+        let speakerColor = '#facc15';
+        let text = line;
+
+        if (isDrama) {
+          const match = line.match(/^([^:：]{1,20})[:：]\s*(.+)$/);
+          if (match) {
+            speaker = match[1].trim();
+            text = match[2].trim();
+            if (!knownSpeakers[speaker]) {
+              knownSpeakers[speaker] = speakerPalette[nextColorIdx % speakerPalette.length];
+              nextColorIdx++;
+            }
+            speakerColor = knownSpeakers[speaker];
+          }
+        }
+
+        const isShock = /(!|\?!|ตกใจ|กรี๊ด|เฮ้ย|หันขวับ|ผี)/.test(text);
+        const estDur = Math.min(14, Math.max(3.5, Math.round((text.length / 10) * 2) / 2));
+        const role = (isDrama || isHorror)
           ? (isFirst ? 'HOOK' : isLast ? 'OUTRO' : idx === finalBlocks.length - 2 ? 'TWIST' : 'SETUP')
           : (isFirst ? 'HOOK' : isLast ? 'CTA' : 'DEMO');
+
         return createDefaultScene({
           role,
+          speaker,
+          speakerColor,
           duration: estDur,
-          text: txt,
-          subtext: '',
-          textStyle: isHorror ? (isFirst || role === 'TWIST' ? 'horror_blood' : 'horror_cinema') : (isFirst ? 'yellow_black' : 'white_outline'),
-          textPos: isHorror ? (isFirst ? 'top' : 'lower') : (isFirst ? 'top' : 'lower'),
-          fontSize: isHorror ? 40 : 44,
-          motion: motions[idx % motions.length],
-          filter: isHorror ? (isFirst || role === 'TWIST' ? 'horror_thunder' : 'horror_film') : 'vibrant',
-          transition: isHorror ? (role === 'TWIST' ? 'flash' : 'fade') : 'cut',
-          demoTheme: isHorror
-            ? { bg1: '#18181b', bg2: '#09090b', accent: '#ef4444', emoji: '🕯️', label: `ฉากที่ ${idx + 1}\nอัปโหลดภาพหลอน AI ที่นี่` }
-            : { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🛍️', label: `ฉากที่ ${idx + 1}\nอัปโหลดรูป/คลิปสินค้าที่นี่` }
+          text,
+          subtext: isDrama && isLast ? 'โปรดติดตามตอนต่อไป • กดติดตามไว้เลย!' : '',
+          textStyle: isDrama ? 'drama_dialogue' : (isHorror ? (isFirst || role === 'TWIST' ? 'horror_blood' : 'horror_cinema') : (isFirst ? 'yellow_black' : 'white_outline')),
+          textPos: isDrama ? 'lower' : (isFirst ? 'top' : 'lower'),
+          fontSize: isDrama ? 38 : (isHorror ? 40 : 44),
+          motion: isDrama && isShock ? 'shake' : motions[idx % motions.length],
+          filter: isDrama ? (isShock || role === 'TWIST' ? 'horror_thunder' : 'horror_film') : (isHorror ? (isFirst || role === 'TWIST' ? 'horror_thunder' : 'horror_film') : 'vibrant'),
+          transition: isDrama ? (isShock ? 'flash' : 'cut') : (isHorror ? (role === 'TWIST' ? 'flash' : 'fade') : 'cut'),
+          demoTheme: isDrama
+            ? { bg1: '#18181b', bg2: '#09090b', accent: speakerColor, emoji: '🎭', label: `${speaker || 'ฉากที่ ' + (idx + 1)}\nอัปโหลดภาพตัวละคร/คลิป MP4 ที่นี่` }
+            : isHorror
+              ? { bg1: '#18181b', bg2: '#09090b', accent: '#ef4444', emoji: '🕯️', label: `ฉากที่ ${idx + 1}\nอัปโหลดภาพหลอน AI ที่นี่` }
+              : { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🛍️', label: `ฉากที่ ${idx + 1}\nอัปโหลดรูป/คลิปสินค้าที่นี่` }
         });
       });
 
@@ -1696,7 +1886,8 @@
       if (!info) return;
       const { scene, prevScene, localTime, progress } = info;
       const total = getTotalDuration();
-      const scale = W / 720; // Reference design width = 720 (height = 1280)
+      const isWide = W > H;
+      const scale = Math.min(W, H) / 720;
 
       c.save();
       c.fillStyle = '#09090b';
@@ -1743,33 +1934,33 @@
       c.fillStyle = topGrad;
       c.fillRect(0, 0, W, H * 0.28);
 
-      const botGrad = c.createLinearGradient(0, H * 0.60, 0, H);
+      const botGrad = c.createLinearGradient(0, H * 0.58, 0, H);
       botGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      botGrad.addColorStop(1, 'rgba(0,0,0,0.74)');
+      botGrad.addColorStop(1, 'rgba(0,0,0,0.80)');
       c.fillStyle = botGrad;
-      c.fillRect(0, H * 0.60, W, H * 0.40);
+      c.fillRect(0, H * 0.58, W, H * 0.42);
 
       // Top Progress Bar
       if (state.progressBarEnabled) {
         const barH = Math.round(7 * scale);
         c.fillStyle = 'rgba(255,255,255,0.22)';
         c.fillRect(0, 0, W, barH);
-        c.fillStyle = state.studioMode === 'horror' ? '#dc2626' : '#facc15';
+        c.fillStyle = state.studioMode === 'shop' ? '#facc15' : '#ef4444';
         c.fillRect(0, 0, W * Math.min(1, timeSec / total), barH);
       }
 
-      // Top-Left Trust / Series Badge (positioned below TikTok top bar safe zone)
+      // Top-Left Trust / Series Badge
       if (state.topBadgeEnabled && state.topBadgeText.trim()) {
         drawTopBadge(c, W, H, scale, state.topBadgeText.trim());
       }
 
-      // Scene Hook / Subtitle Text
+      // Scene Hook / Dialogue / Subtitle Text
       if (scene.text.trim() || (scene.subtext && scene.subtext.trim())) {
         drawSceneTextOverlay(c, W, H, scale, scene, localTime);
       }
 
-      // TikTok Basket CTA Sticker (positioned above bottom-left basket zone)
-      const shouldShowCta = state.ctaEnabled && state.ctaText.trim() && (
+      // TikTok Basket CTA Sticker (vertical mode)
+      const shouldShowCta = !isWide && state.ctaEnabled && state.ctaText.trim() && (
         state.ctaTiming === 'always' ||
         (state.ctaTiming === 'cta_only' && scene.role === 'CTA') ||
         (state.ctaTiming === 'last_half' && (timeSec >= total * 0.45 || scene.role === 'CTA'))
@@ -1778,8 +1969,8 @@
         drawBasketCtaSticker(c, W, H, scale, state.ctaText.trim(), timeSec);
       }
 
-      // Safe Zone Guide Overlay (NEVER included during export)
-      if (opts.showSafeZone) {
+      // Safe Zone Guide Overlay (NEVER included during export or 16:9 YouTube)
+      if (opts.showSafeZone && !isWide) {
         drawTikTokSafeZoneGuide(c, W, H, scale);
       }
 
@@ -1789,7 +1980,7 @@
     function drawHorrorAtmosphere(c, W, H, scale, timeSec, withThunder) {
       c.save();
       // Deep radial cinematic vignette
-      const vig = c.createRadialGradient(W / 2, H * 0.48, W * 0.22, W / 2, H * 0.5, H * 0.62);
+      const vig = c.createRadialGradient(W / 2, H * 0.48, Math.min(W, H) * 0.22, W / 2, H * 0.5, Math.max(W, H) * 0.62);
       vig.addColorStop(0, 'rgba(0,0,0,0)');
       vig.addColorStop(0.7, 'rgba(0,0,0,0.28)');
       vig.addColorStop(1, 'rgba(0,0,0,0.78)');
@@ -1840,7 +2031,7 @@
       c.save();
       c.filter = getCanvasFilterString(scene.filter);
 
-      // Compute Ken Burns transform
+      // Compute Ken Burns / Camera Shake transform
       let z = 1.0;
       let tx = 0;
       let ty = 0;
@@ -1855,6 +2046,14 @@
         const p = Math.min(1, progress * 5);
         const ease = 1 - Math.pow(1 - p, 3);
         z = 1.18 - 0.12 * ease + 0.05 * progress;
+      } else if (scene.motion === 'shake') {
+        // Dramatic shock shake that decays smoothly over first 1.2s of scene
+        const localT = progress * (scene.duration || 5);
+        const decay = Math.exp(-localT * 2.4);
+        const amp = 22 * scale * decay;
+        z = 1.08 + 0.06 * decay;
+        tx = Math.sin(localT * 52) * amp;
+        ty = Math.cos(localT * 43) * amp * 0.7;
       }
 
       if (scene.mediaType === 'demo' || !scene.mediaEl) {
@@ -1864,22 +2063,22 @@
         const srcW = scene.mediaType === 'video' ? (el.videoWidth || 720) : (el.naturalWidth || 720);
         const srcH = scene.mediaType === 'video' ? (el.videoHeight || 1280) : (el.naturalHeight || 1280);
         if (srcW > 0 && srcH > 0) {
-          if (scene.fitMode === 'contain_blur') {
-            // Blurred full-bleed backdrop
+          // If 16:9 wide mode showing a vertical 9:16 portrait asset, auto use blurred backdrop so faces are never cropped off!
+          const autoBlurPortraitInWide = (W > H && srcH > srcW);
+          if (scene.fitMode === 'contain_blur' || autoBlurPortraitInWide) {
             c.save();
-            c.filter = 'blur(26px) brightness(0.55) saturate(1.2)';
+            c.filter = 'blur(26px) brightness(0.45) saturate(1.15)';
             drawMediaCover(c, el, srcW, srcH, W, H, 1.1, 0, 0);
             c.restore();
 
-            // Crisp centered foreground
             c.save();
             c.filter = getCanvasFilterString(scene.filter);
-            const fitScale = Math.min((W * 0.94) / srcW, (H * 0.72) / srcH) * z;
+            const fitScale = Math.min((W * 0.94) / srcW, (H * 0.92) / srcH) * z;
             const dw = srcW * fitScale;
             const dh = srcH * fitScale;
             const dx = (W - dw) / 2 + tx;
             const dy = (H - dh) / 2 + ty;
-            roundRectPath(c, dx, dy, dw, dh, 20 * scale);
+            roundRectPath(c, dx, dy, dw, dh, 14 * scale);
             c.clip();
             c.drawImage(el, dx, dy, dw, dh);
             c.restore();
@@ -1936,7 +2135,7 @@
       c.fillText(th.emoji || '📦', 0, -42 * scale);
 
       const lines = (th.label || '').split('\n');
-      c.font = `700 ${Math.round(24 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.font = `700 ${Math.round(24 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
       c.fillStyle = 'rgba(255,255,255,0.92)';
       lines.forEach((ln, idx) => {
         c.fillText(ln, 0, (78 + idx * 36) * scale);
@@ -1946,17 +2145,17 @@
 
     function drawTopBadge(c, W, H, scale, text) {
       c.save();
+      const isWide = W > H;
       const padX = 18 * scale;
-      const padY = 10 * scale;
-      c.font = `700 ${Math.round(21 * scale)}px 'Noto Sans Thai', sans-serif`;
+      c.font = `700 ${Math.round(21 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
       const tw = c.measureText(text).width;
       const x = 32 * scale;
-      const y = 138 * scale;
+      const y = isWide ? 28 * scale : 138 * scale;
       const bw = Math.min(tw + padX * 2, W * 0.72);
       const bh = 42 * scale;
 
       roundRectPath(c, x, y, bw, bh, 999);
-      c.fillStyle = 'rgba(15, 23, 42, 0.72)';
+      c.fillStyle = 'rgba(15, 23, 42, 0.78)';
       c.fill();
       c.lineWidth = 1.5 * scale;
       c.strokeStyle = 'rgba(255,255,255,0.28)';
@@ -2000,27 +2199,97 @@
 
     function drawSceneTextOverlay(c, W, H, scale, scene, localTime) {
       c.save();
-      // Pop-in entrance micro-animation (0.22s)
+      const isWide = W > H;
       const pop = Math.min(1, localTime / 0.22);
       const popScale = 0.92 + 0.08 * (1 - Math.pow(1 - pop, 3));
 
-      const fontSize = Math.round((scene.fontSize || 46) * scale);
-      const maxTextW = W * 0.78;
-      c.font = `800 ${fontSize}px 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+      const fontSize = Math.round((scene.fontSize || 42) * scale * (isWide ? 0.86 : 1));
+      const maxTextW = W * (isWide ? 0.76 : 0.78);
+      c.font = `800 ${fontSize}px 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
       const lines = wrapCanvasLines(c, scene.text || '', maxTextW);
-      const lineH = fontSize * 1.32;
+      const lineH = fontSize * 1.34;
 
-      const subFont = Math.round(25 * scale);
+      const subFont = Math.round(23 * scale * (isWide ? 0.9 : 1));
       const hasSub = !!(scene.subtext && scene.subtext.trim());
-      const totalBlockH = lines.length * lineH + (hasSub ? subFont * 1.8 : 0);
+      const hasSpeaker = !!(scene.speaker && scene.speaker.trim());
+      const speakerColor = scene.speakerColor || '#facc15';
 
+      // Special Viral Thai Drama Dialogue Box (นายจ๋อง Style!)
+      if (scene.textStyle === 'drama_dialogue') {
+        const boxPadX = 28 * scale;
+        const boxPadY = 20 * scale;
+        const textBlockH = lines.length * lineH;
+        const subH = hasSub ? subFont * 1.65 : 0;
+        const boxH = textBlockH + subH + boxPadY * 2;
+        const boxW = Math.min(W * (isWide ? 0.78 : 0.84), Math.max(360 * scale, ...lines.map(l => c.measureText(l).width + boxPadX * 2)));
+
+        let boxCenterY = H * (isWide ? 0.78 : 0.67);
+        if (scene.textPos === 'top') boxCenterY = H * (isWide ? 0.24 : 0.27);
+        else if (scene.textPos === 'center') boxCenterY = H * 0.50;
+        const centerX = isWide ? W * 0.50 : W * 0.46;
+
+        c.translate(centerX, boxCenterY);
+        c.scale(popScale, popScale);
+
+        // Main dark cinematic dialogue box with speaker-colored left bar & outline
+        roundRectPath(c, -boxW / 2, -boxH / 2, boxW, boxH, 18 * scale);
+        c.fillStyle = 'rgba(9, 9, 14, 0.84)';
+        c.shadowColor = 'rgba(0,0,0,0.65)';
+        c.shadowBlur = 22 * scale;
+        c.shadowOffsetY = 8 * scale;
+        c.fill();
+        c.shadowColor = 'transparent';
+        c.lineWidth = 2.5 * scale;
+        c.strokeStyle = speakerColor;
+        c.stroke();
+
+        // Speaker Name Pill perched cleanly on top-left corner of dialogue box
+        if (hasSpeaker) {
+          c.font = `800 ${Math.round(24 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
+          const spText = scene.speaker.trim();
+          const spW = c.measureText(spText).width + 32 * scale;
+          const spH = 38 * scale;
+          const spX = -boxW / 2 + 16 * scale;
+          const spY = -boxH / 2 - spH * 0.68;
+          roundRectPath(c, spX, spY, spW, spH, 10 * scale);
+          c.fillStyle = speakerColor;
+          c.fill();
+          c.fillStyle = '#09090b';
+          c.textAlign = 'center';
+          c.textBaseline = 'middle';
+          c.fillText(spText, spX + spW / 2, spY + spH / 2 + 1 * scale);
+        }
+
+        // Dialogue Lines
+        c.font = `800 ${fontSize}px 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        let yCur = -boxH / 2 + boxPadY + lineH / 2;
+        lines.forEach(line => {
+          c.lineWidth = 7 * scale;
+          c.lineJoin = 'round';
+          c.strokeStyle = 'rgba(0,0,0,0.9)';
+          c.strokeText(line, 0, yCur);
+          c.fillStyle = '#ffffff';
+          c.fillText(line, 0, yCur);
+          yCur += lineH;
+        });
+
+        if (hasSub) {
+          c.font = `600 ${subFont}px 'Prompt', 'Noto Sans Thai', sans-serif`;
+          c.fillStyle = speakerColor;
+          c.fillText(scene.subtext.trim(), 0, yCur + 4 * scale, boxW - boxPadX);
+        }
+        c.restore();
+        return;
+      }
+
+      const totalBlockH = lines.length * lineH + (hasSub ? subFont * 1.8 : 0);
       let centerY = H * 0.26;
       if (scene.textPos === 'center') centerY = H * 0.48;
-      else if (scene.textPos === 'lower') centerY = H * 0.65;
+      else if (scene.textPos === 'lower') centerY = H * (isWide ? 0.76 : 0.65);
 
-      // Keep inside safe horizontal center slightly shifted left of right icon column
-      const centerX = W * 0.47;
-
+      const centerX = isWide ? W * 0.50 : W * 0.47;
       const isHorrorText = scene.textStyle === 'horror_cinema' || scene.textStyle === 'horror_blood';
       if (isHorrorText) {
         c.globalAlpha = Math.min(1, localTime / 0.55);
@@ -2042,6 +2311,19 @@
       const st = styleMap[scene.textStyle] || styleMap.yellow_black;
 
       let yCursor = -totalBlockH / 2 + lineH / 2;
+
+      // Optional speaker pill for non-drama styles if user typed a speaker
+      if (hasSpeaker) {
+        c.font = `800 ${Math.round(22 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
+        const spW = c.measureText(scene.speaker.trim()).width + 28 * scale;
+        const spH = 34 * scale;
+        roundRectPath(c, -spW / 2, yCursor - lineH / 2 - spH - 8 * scale, spW, spH, 999);
+        c.fillStyle = speakerColor;
+        c.fill();
+        c.fillStyle = '#09090b';
+        c.fillText(scene.speaker.trim(), 0, yCursor - lineH / 2 - spH / 2 - 7 * scale);
+        c.font = `800 ${fontSize}px 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+      }
 
       lines.forEach(line => {
         const tw = c.measureText(line).width;
@@ -2078,7 +2360,7 @@
 
       if (hasSub) {
         yCursor += 10 * scale;
-        c.font = `700 ${subFont}px 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
+        c.font = `700 ${subFont}px 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', sans-serif`;
         const subLines = wrapCanvasLines(c, scene.subtext.trim(), W * 0.76);
         subLines.slice(0, 2).forEach(sl => {
           const stw = c.measureText(sl).width;
@@ -2405,9 +2687,11 @@
         progressBarEnabled: state.progressBarEnabled,
         synthMode: state.synthMode,
         audioVolume: state.audioVolume,
+        aspectRatio: state.aspectRatio,
         caption: document.getElementById('post-caption').value,
         scenes: state.scenes.map(s => ({
-          role: s.role, duration: s.duration, text: s.text, subtext: s.subtext,
+          role: s.role, speaker: s.speaker || '', speakerColor: s.speakerColor || '#facc15',
+          duration: s.duration, text: s.text, subtext: s.subtext,
           textStyle: s.textStyle, textPos: s.textPos, fontSize: s.fontSize,
           motion: s.motion, fitMode: s.fitMode, filter: s.filter, transition: s.transition,
           imageUrl: s.imageUrl || null, mediaName: s.mediaName || '',
@@ -2432,6 +2716,7 @@
           if (!Array.isArray(data.scenes) || !data.scenes.length) return;
           stopPlayback();
           state.studioMode = data.studioMode || 'shop';
+          if (data.aspectRatio) setAspectRatio(data.aspectRatio);
           state.ctaEnabled = data.ctaEnabled ?? true;
           state.ctaText = data.ctaText ?? state.ctaText;
           state.ctaTiming = data.ctaTiming ?? 'last_half';
@@ -2444,6 +2729,7 @@
           state.caption = data.caption ?? '';
           state.scenes = data.scenes.map(s => createDefaultScene(s));
           state.activeSceneId = state.scenes[0].id;
+          updateModeButtonsUI();
 
           document.getElementById('cta-enabled').checked = state.ctaEnabled;
           document.getElementById('cta-text').value = state.ctaText;
@@ -2520,12 +2806,16 @@
         const isActive = sc.id === state.activeSceneId;
         const firstLine = (sc.text || '(ไม่มีข้อความ)').split('\n')[0];
         const mediaTag = sc.mediaType === 'video' ? '🎥 วิดีโอ' : sc.mediaType === 'image' ? '🖼️ รูปภาพ' : '🎨 ตัวอย่าง';
+        const speakerBadge = sc.speaker
+          ? `<span class="px-1.5 py-0.5 rounded text-xs font-bold shrink-0" style="background:${escapeHtml(sc.speakerColor || '#facc15')}; color:#09090b;">${escapeHtml(sc.speaker)}</span>`
+          : '';
         return `
           <div onclick="selectScene('${sc.id}')"
             class="p-2.5 rounded-lg border border-[var(--border)] bg-[var(--content)] cursor-pointer transition space-y-1.5 ${isActive ? 'scene-active' : ''}">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-1.5 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs font-semibold shrink-0">${idx + 1}</span>
+                ${speakerBadge}
                 <span class="text-xs font-bold truncate">${roleLabels[sc.role] || sc.role}</span>
               </div>
               <span class="text-xs font-mono text-[var(--muted-foreground)] shrink-0">${sc.duration.toFixed(1)}s</span>
@@ -2552,11 +2842,13 @@
       container.innerHTML = state.scenes.map((sc, idx) => {
         const pct = (sc.duration / total) * 100;
         const isActive = sc.id === state.activeSceneId;
+        const barColor = sc.speaker ? (sc.speakerColor || colors[idx % colors.length]) : colors[idx % colors.length];
+        const barText = sc.speaker ? `${idx + 1}.${sc.speaker}` : `${idx + 1}.${sc.role}`;
         return `
-          <button type="button" onclick="selectScene('${sc.id}')" title="ฉาก ${idx + 1}: ${sc.role} (${sc.duration}s)"
-            style="width:${pct}%; background:${colors[idx % colors.length]}; opacity:${isActive ? 1 : 0.72};"
-            class="h-full rounded text-xs font-bold text-white truncate px-1 cursor-pointer transition hover:opacity-100">
-            ${idx + 1}.${sc.role}
+          <button type="button" onclick="selectScene('${sc.id}')" title="ฉาก ${idx + 1}: ${sc.speaker || sc.role} (${sc.duration}s)"
+            style="width:${pct}%; background:${barColor}; color:#09090b; opacity:${isActive ? 1 : 0.72};"
+            class="h-full rounded text-xs font-bold truncate px-1 cursor-pointer transition hover:opacity-100">
+            ${escapeHtml(barText)}
           </button>
         `;
       }).join('');
@@ -2570,6 +2862,10 @@
       document.getElementById('ed-role').value = sc.role;
       document.getElementById('ed-duration').value = sc.duration;
       document.getElementById('ed-dur-val').textContent = sc.duration.toFixed(1) + ' วิ';
+      const spInp = document.getElementById('ed-speaker');
+      const spCol = document.getElementById('ed-speaker-color');
+      if (spInp) spInp.value = sc.speaker || '';
+      if (spCol) spCol.value = sc.speakerColor || '#facc15';
       document.getElementById('ed-text').value = sc.text || '';
       document.getElementById('ed-subtext').value = sc.subtext || '';
       document.getElementById('ed-text-style').value = sc.textStyle || 'yellow_black';
