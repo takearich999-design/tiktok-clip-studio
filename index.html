@@ -2,7 +2,10 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>TikTok Shop Clip Studio — สตูดิโอทำคลิปปักตะกร้า 9:16</title>
   <meta name="description" content="โปรแกรมตัดต่อและประกอบคลิปสั้นแนวตั้ง 9:16 สำหรับขายของปักตะกร้า TikTok Shop พร้อม Safe Zone, ป้ายชี้ตะกร้า, ตรวจคำต้องห้าม และส่งออกวิดีโอได้ทันที" />
   <meta name="theme-color" content="#0b0f17" />
@@ -30,9 +33,13 @@
       --chart-5: #a78bfa;
       --chart-6: #fb923c;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    button, select, input, textarea, label { touch-action: manipulation; }
     body {
       font-family: 'Prompt', 'Noto Sans Thai', 'Leelawadee UI', 'Thonburi', system-ui, -apple-system, sans-serif;
+    }
+    @media (max-width: 1023px) {
+      body { padding-bottom: calc(74px + env(safe-area-inset-bottom)); }
     }
     .stage-shadow {
       box-shadow: 0 20px 50px -16px rgba(0, 0, 0, 0.45);
@@ -87,31 +94,42 @@
           </button>
 
           <!-- Save / Load Project -->
-          <button id="btn-save-project" type="button" onclick="saveProjectJson()"
-            class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
-            บันทึกโปรเจกต์
+          <button id="btn-save-project" type="button" onclick="saveProjectJson()" title="บันทึกโปรเจกต์"
+            class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+            <span>💾</span><span class="hidden sm:inline">บันทึกโปรเจกต์</span>
           </button>
-          <label class="hidden sm:inline-flex px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
-            เปิดโปรเจกต์
+          <label title="เปิดโปรเจกต์" class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer">
+            <span>📂</span><span class="hidden sm:inline">เปิดโปรเจกต์</span>
             <input id="input-load-project" type="file" accept=".json" class="hidden" onchange="loadProjectJson(event)" />
           </label>
 
           <!-- Export Primary CTA -->
           <button id="btn-export-top" type="button" onclick="startExportVideo()"
-            class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
+            class="px-3 sm:px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition cursor-pointer flex items-center gap-1.5">
             <span id="export-top-icon">⬇</span>
-            <span id="export-top-label">ส่งออกคลิป</span>
+            <span id="export-top-label">ส่งออก</span>
           </button>
         </div>
       </div>
     </header>
 
-    <!-- Mobile Section Switcher (< lg) -->
-    <nav class="lg:hidden sticky top-[57px] z-20 bg-[var(--card)] border-b border-[var(--border)] px-3 py-1.5 overflow-x-auto whitespace-nowrap flex gap-1.5">
-      <button type="button" data-mob-tab="preview" onclick="setMobileTab('preview')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--primary)] text-[var(--primary-foreground)]">พรีวิว &amp; ส่งออก</button>
-      <button type="button" data-mob-tab="scenes" onclick="setMobileTab('scenes')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ฉาก &amp; มีเดีย</button>
-      <button type="button" data-mob-tab="editor" onclick="setMobileTab('editor')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">ตัวละคร &amp; ข้อความ</button>
-      <button type="button" data-mob-tab="tools" onclick="setMobileTab('tools')" class="mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--content)] text-[var(--muted-foreground)]">เสียง &amp; กฎ</button>
+    <!-- Mobile Fixed Bottom App Navigation (< lg) -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)] px-1.5 pt-1.5 pb-[calc(0.4rem+env(safe-area-inset-bottom))] grid grid-cols-5 gap-1">
+      <button type="button" data-mob-tab="preview" onclick="setMobileTab('preview')" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]">
+        <span class="text-sm leading-none mb-0.5">🎬</span><span>พรีวิว</span>
+      </button>
+      <button type="button" data-mob-tab="shopee" onclick="setMobileTab('shopee')" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium bg-[var(--content)] text-[var(--muted-foreground)]">
+        <span class="text-sm leading-none mb-0.5">🛍️</span><span>Shopee</span>
+      </button>
+      <button type="button" data-mob-tab="scenes" onclick="setMobileTab('scenes')" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium bg-[var(--content)] text-[var(--muted-foreground)]">
+        <span class="text-sm leading-none mb-0.5">🎞️</span><span>ฉาก</span>
+      </button>
+      <button type="button" data-mob-tab="editor" onclick="setMobileTab('editor')" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium bg-[var(--content)] text-[var(--muted-foreground)]">
+        <span class="text-sm leading-none mb-0.5">✏️</span><span>แก้ฉาก</span>
+      </button>
+      <button type="button" data-mob-tab="tools" onclick="setMobileTab('tools')" class="mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] font-medium bg-[var(--content)] text-[var(--muted-foreground)]">
+        <span class="text-sm leading-none mb-0.5">🔊</span><span>เสียง/กฎ</span>
+      </button>
     </nav>
 
     <!-- Main 3-Column Studio Workspace -->
@@ -174,10 +192,39 @@
           </div>
         </div>
 
+        <!-- Shopee Affiliate 8s x 3 Generator (from shopee-affiliate-clip skill) -->
+        <div class="bg-[var(--card)] border border-[var(--primary)]/50 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">🛍️ Shopee Affiliate 8s × 3 (สายเนียน)</h2>
+            <button type="button" onclick="openShopeePackageModal()" class="text-[11px] underline text-[var(--muted-foreground)] hover:text-[var(--foreground)] cursor-pointer">
+              ดูแพ็กเกจ 4 ส่วน
+            </button>
+          </div>
+          <textarea id="shopee-product-input" rows="2" placeholder="วางลิงก์ Shopee หรือพิมพ์ชื่อสินค้า + จุดเด่น เช่น เครื่องดูดฝุ่นไร้สาย พลังดูดแรง ชาร์จ Type-C..."
+            class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
+          <div class="grid grid-cols-2 gap-1.5">
+            <select id="shopee-hook-select" class="px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+              <option value="problem">🔥 Problem Hook (จี้ปัญหา)</option>
+              <option value="curiosity">🤫 Curiosity Hook (ความลับ)</option>
+              <option value="contrast">⚡ Before / After (เทียบชัด)</option>
+              <option value="value">💎 Value Shock (คุ้มเกินราคา)</option>
+            </select>
+            <button id="btn-gen-shopee" type="button" onclick="generateShopeeAffiliatePackage()"
+              class="px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              ✨ เจนคลิป 8s × 3
+            </button>
+          </div>
+          <div id="shopee-gen-status" class="hidden text-[11px] text-[var(--muted-foreground)]"></div>
+        </div>
+
         <!-- Quick Niche Templates -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
           <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปพร้อมใช้ (1 คลิก)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+            <button type="button" onclick="loadTemplatePreset('shopee_affiliate')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)]/60 bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🛍️ Shopee Affiliate สายเนียน (24 วิ • 8s × 3)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ฮุก 3 วิแรก ➔ Demo ใช้งานจริง ➔ ปักตะกร้า + AI Video Prompts</div>
+            </button>
             <button type="button" onclick="switchStudioMode('drama')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer">
               <div class="text-xs font-semibold">🎭 หอพักลุงมั่น 900 บาท EP.1 (สไตล์นายจ๋อง!)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ละครผี-ตลกร้าย 2D แยกสีตัวละคร + จอสั่น + Cliffhanger</div>
@@ -223,7 +270,7 @@
         </div>
 
         <!-- Stage Wrapper (adapts dynamically between 9:16 and 16:9) -->
-        <div id="stage-wrapper" class="relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200">
+        <div id="stage-wrapper" class="relative w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200">
           <canvas id="preview-canvas" width="720" height="1280" class="w-full h-full block"></canvas>
 
           <!-- Exporting Overlay -->
@@ -484,6 +531,21 @@
               <option value="slide_up">สไลด์เลื่อนขึ้น (Slide Up)</option>
             </select>
           </label>
+
+          <!-- AI Video Prompt (8s) & SFX (Shopee Affiliate / AI Workflow) -->
+          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold">🎬 AI Video Prompt (8 วิ) &amp; SFX</span>
+              <button type="button" onclick="copyActiveScenePrompt()" id="btn-copy-scene-prompt"
+                class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-[11px] font-medium hover:border-[var(--primary)] cursor-pointer">
+                📋 คัดลอก Prompt
+              </button>
+            </div>
+            <input id="ed-sfx" type="text" oninput="updateActiveScene('sfx', this.value)" placeholder="SFX เช่น [SFX: Whoosh], [SFX: Pop], [SFX: Ding]"
+              class="w-full px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-xs" />
+            <textarea id="ed-ai-prompt" rows="2" oninput="updateActiveScene('aiPrompt', this.value)" placeholder="English AI Video Prompt (9:16, hand/product framing, no text, no faces)..."
+              class="w-full px-2 py-1.5 rounded bg-[var(--card)] border border-[var(--border)] text-[11px] font-mono leading-relaxed resize-y"></textarea>
+          </div>
         </div>
 
         <!-- TAB 2: TikTok Basket CTA & Branding Overlay -->
@@ -951,6 +1013,46 @@
           }
         ]
       },
+      shopee_affiliate: {
+        mode: 'shop',
+        ctaEnabled: true,
+        synthMode: 'upbeat',
+        topBadgeText: 'ป้ายยาสายเนียน • รีวิวใช้จริง',
+        ctaText: 'พิกัดปักไว้ให้ในตะกร้ามุมซ้ายแล้วนะ 🛒',
+        caption: 'เพิ่งรู้ว่าตัวนี้ช่วยประหยัดเวลาได้ขนาดนี้! ใช้งานจริงจบในไม่กี่วิ พิกัดปักไว้ให้ในตะกร้ามุมซ้ายแล้วนะ 👇✨\n\n#ShopeeVideo #TikTokShop #ป้ายยาของดี #รีวิวใช้จริง #ของมันต้องมี',
+        scenes: [
+          {
+            role: 'HOOK', duration: 8.0,
+            text: 'เบื่อไหมเวลาเจอปัญหานี้\nแก้จบในไม่กี่วิเลย!',
+            subtext: '[SFX: Whoosh] • Extreme Close-up',
+            sfx: '[SFX: Whoosh]',
+            aiPrompt: '9:16 vertical, extreme close-up, hand holding product solving everyday problem immediately from 0.0s, natural daylight, clean background, no text, no faces, safe zone top 15% and bottom 25% clear, 8 seconds',
+            textStyle: 'yellow_black', textPos: 'top', fontSize: 44,
+            motion: 'punch', fitMode: 'cover', filter: 'vibrant', transition: 'cut',
+            demoTheme: { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🔥', label: 'SHOT 1 (0-8 วิ): HOOK & PROBLEM\nExtreme Close-up • หยุดนิ้ว 3 วิแรก' }
+          },
+          {
+            role: 'DEMO', duration: 8.0,
+            text: 'ลองใช้จริงให้ดูชัดๆ\n[จับถนัดมือ] ใช้งานง่ายมาก',
+            subtext: '[SFX: Pop] • POV Hand-held Demo',
+            sfx: '[SFX: Pop]',
+            aiPrompt: '9:16 vertical, POV hand-held demo, hands operating product smoothly showing key benefit and texture, natural indoor lighting, no text, no faces, safe zone clear, 8 seconds',
+            textStyle: 'white_outline', textPos: 'lower', fontSize: 42,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'crisp', transition: 'cut',
+            demoTheme: { bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', emoji: '✨', label: 'SHOT 2 (8-16 วิ): DEMO & BENEFIT\nPOV Hand-held • สาธิตใช้งานจริง' }
+          },
+          {
+            role: 'CTA', duration: 8.0,
+            text: 'คุ้มเกินราคาจริงๆ\n[พิกัดตะกร้ามุมซ้าย] เลยนะ',
+            subtext: '[SFX: Ding] • Product Hero + CTA',
+            sfx: '[SFX: Ding]',
+            aiPrompt: '9:16 vertical, product hero shot held cleanly in hand or placed on clean surface, bottom 25% left clear for basket CTA button, soft studio natural light, no text, no faces, 8 seconds',
+            textStyle: 'lime_pop', textPos: 'top', fontSize: 44,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'vibrant', transition: 'flash',
+            demoTheme: { bg1: '#14532d', bg2: '#052e16', accent: '#34d399', emoji: '🛒', label: 'SHOT 3 (16-24 วิ): PROOF & SOFT CTA\nProduct Hero • ปักตะกร้ามุมซ้าย' }
+          }
+        ]
+      },
       dog_treats: {
         mode: 'shop',
         ctaEnabled: true,
@@ -1152,7 +1254,7 @@
       if (wrap) {
         wrap.className = isWide
           ? 'relative w-full max-w-[520px] aspect-[16/9] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200'
-          : 'relative w-full max-w-[330px] sm:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200';
+          : 'relative w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200';
       }
 
       const b9 = document.getElementById('ar-btn-9x16');
@@ -1514,6 +1616,8 @@
         duration: 3.5,
         text: 'ข้อความใหม่บนฉากนี้',
         subtext: '',
+        sfx: '',
+        aiPrompt: '',
         textStyle: 'yellow_black',
         textPos: 'top',
         fontSize: 46,
@@ -3492,6 +3596,10 @@
       document.getElementById('ed-fit').value = sc.fitMode || 'cover';
       document.getElementById('ed-filter').value = sc.filter || 'none';
       document.getElementById('ed-transition').value = sc.transition || 'fade';
+      const sfxEl = document.getElementById('ed-sfx');
+      const promptEl = document.getElementById('ed-ai-prompt');
+      if (sfxEl) sfxEl.value = sc.sfx || '';
+      if (promptEl) promptEl.value = sc.aiPrompt || '';
 
       const trimBox = document.getElementById('ed-video-trim-box');
       if (sc.mediaType === 'video') {
@@ -3530,7 +3638,7 @@
     }
 
     function setMobileTab(tab) {
-      const map = { preview: 'panel-preview', scenes: 'panel-scenes', editor: 'panel-editor', tools: 'panel-editor' };
+      const map = { preview: 'panel-preview', scenes: 'panel-scenes', shopee: 'panel-scenes', editor: 'panel-editor', tools: 'panel-editor' };
       ['panel-preview', 'panel-scenes', 'panel-editor'].forEach(id => {
         const el = document.getElementById(id);
         if (map[tab] === id) {
@@ -3546,8 +3654,17 @@
 
       document.querySelectorAll('.mob-tab-btn').forEach(btn => {
         const active = btn.dataset.mobTab === tab;
-        btn.className = `mob-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] text-[var(--muted-foreground)]'}`;
+        btn.className = `mob-tab-btn flex flex-col items-center justify-center py-1.5 rounded-lg text-[11px] ${active ? 'font-semibold bg-[var(--primary)] text-[var(--primary-foreground)]' : 'font-medium bg-[var(--content)] text-[var(--muted-foreground)]'}`;
       });
+
+      if (tab === 'shopee') {
+        setTimeout(() => {
+          const el = document.getElementById('shopee-product-input');
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 60);
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     }
 
     function escapeHtml(str) {
@@ -3558,7 +3675,364 @@
         .replace(/"/g, '&quot;');
     }
 
+    function copyActiveScenePrompt() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      const text = (sc.aiPrompt || '').trim() || `9:16 vertical, hand/product-only framing, ${sc.text ? sc.text.replace(/\n/g, ' ') : 'product showcase'}, natural lighting, no text, no faces, safe zone top 15% and bottom 25% clear, ${sc.duration || 8} seconds`;
+      navigator.clipboard?.writeText(text).then(() => {
+        const btn = document.getElementById('btn-copy-scene-prompt');
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ คัดลอกแล้ว';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        }
+      });
+    }
+
+    let lastShopeePackage = null;
+
+    function buildOfflineShopeePackage(productRaw, hookType) {
+      const clean = (productRaw || '').trim() || 'สินค้าตัวเด็ดประจำบ้าน';
+      const isUrl = /^https?:\/\//i.test(clean);
+      const shortName = isUrl ? 'ไอเทมตัวช่วยนี้' : clean.split(/[\n,]/)[0].slice(0, 40).trim();
+      const hookMap = {
+        problem: {
+          shot1Voice: `เบื่อไหมเวลาเจอปัญหาเดิมๆ ที่แก้ไม่จบสักที ลองเปลี่ยนมาใช้ ${shortName} ตัวนี้ดู จบในไม่กี่วิจริงๆ`,
+          shot1Sub: `เบื่อไหมปัญหาเดิมๆ\n[แก้จบในไม่กี่วิ]`,
+          hookLabel: 'Problem Hook (จี้ปัญหา)'
+        },
+        curiosity: {
+          shot1Voice: `เพิ่งรู้ว่า ${shortName} มันทำแบบนี้ได้ด้วย ของหลักร้อยที่คนใช้จริงไม่ค่อยบอกต่อเลยนะ`,
+          shot1Sub: `เพิ่งรู้ว่าทำแบบนี้ได้\n[ของดีไม่ค่อยบอกต่อ]`,
+          hookLabel: 'Curiosity Hook (ความสงสัย)'
+        },
+        contrast: {
+          shot1Voice: `ดูความต่างก่อนกับหลังใช้ ${shortName} ในเฟรมนี้เลย เห็นผลชัดตั้งแต่วินาทีแรกที่ใช้`,
+          shot1Sub: `[Before vs After]\nเห็นผลต่างชัดทันที`,
+          hookLabel: 'Visual Contrast (Before / After)'
+        },
+        value: {
+          shot1Voice: `จ่ายแค่นี้แต่ได้ ${shortName} ครบขนาดนี้เลยเหรอ ลองจับของจริงแล้วบอกเลยว่าคุ้มเกินคาด`,
+          shot1Sub: `จ่ายแค่นี้ได้ครบเลยเหรอ\n[คุ้มเกินคาดมาก]`,
+          hookLabel: 'Value Shock (คุ้มเกินราคา)'
+        }
+      };
+      const hk = hookMap[hookType] || hookMap.problem;
+
+      const shots = [
+        {
+          time: '0-8 วิ',
+          role: 'HOOK',
+          camera: 'Extreme Close-up',
+          voice: hk.shot1Voice,
+          subtitle: hk.shot1Sub,
+          sfx: '[SFX: Whoosh]',
+          aiPrompt: `9:16 vertical, extreme close-up, hand holding ${isUrl ? 'featured product' : shortName} showing immediate result from 0.0s, natural daylight, clean minimalist background, no text, no faces, safe zone top 15% and bottom 25% clear, 8 seconds`
+        },
+        {
+          time: '8-16 วิ',
+          role: 'DEMO',
+          camera: 'POV / Hand-held Demo',
+          voice: `ลองใช้งานจริงให้ดูชัดๆ จับถนัดมือ ใช้ง่ายมาก ช่วยประหยัดเวลาไปได้เยอะเลย`,
+          subtitle: `ลองใช้จริงให้ดูชัดๆ\n[จับถนัดมือ] ใช้ง่ายมาก`,
+          sfx: '[SFX: Pop]',
+          aiPrompt: `9:16 vertical, POV hand-held demo, two hands demonstrating ${isUrl ? 'the product' : shortName} in real everyday use, smooth motion highlighting texture and build quality, soft natural indoor light, no text, no faces, safe zone clear, 8 seconds`
+        },
+        {
+          time: '16-24 วิ',
+          role: 'CTA',
+          camera: 'Product Hero + CTA',
+          voice: `ใครอยากได้ตัวช่วยดีๆ แบบนี้ พิกัดปักไว้ให้ในตะกร้ามุมซ้ายแล้วนะ กดดูได้เลย`,
+          subtitle: `ใครอยากได้ตัวช่วยดีๆ\n[พิกัดตะกร้ามุมซ้าย] เลยนะ`,
+          sfx: '[SFX: Ding]',
+          aiPrompt: `9:16 vertical, product hero shot held neatly in one hand against clean warm desk background, bottom 25% left completely clear for shopping basket overlay, soft studio lighting, no text, no faces, 8 seconds`
+        }
+      ];
+
+      const ttsScript = shots.map((s, i) => `ช็อต ${i + 1} (${s.time} | โทน: ${i === 0 ? 'ตื่นเต้น ชวนหยุดดู' : i === 1 ? 'จริงใจ เล่าเหมือนเพื่อนบอกต่อ' : 'อบอุ่น ชี้เป้าเนียนๆ'}):\n${s.voice}`).join('\n\n');
+      const captions = {
+        shopee: `เพิ่งรู้ว่า ${shortName} ช่วยชีวิตได้ขนาดนี้! ใช้งานจริงจบในไม่กี่วิ พิกัดปักไว้ให้ในตะกร้ามุมซ้ายแล้วนะ 👇🛒\n#ShopeeVideo #ป้ายยาShopee #รีวิวใช้จริง #ของมันต้องมี`,
+        tiktok: `แก้ปัญหานี้จบใน 10 วิ! ลองใช้ ${shortName} แล้วชอบมาก พิกัดตะกร้าเหลืองซ้ายล่างเลย 👇✨\n#TikTokShop #ป้ายยาของดี #รีวิวของใช้ #ของดีบอกต่อ`,
+        reels: `ของหลักร้อยที่คนใช้จริงไม่ค่อยบอกต่อ! ${shortName} ใช้งานง่ายมาก ดูพิกัดในตะกร้า/ลิงก์ได้เลย 🛒\n#FBReels #รีวิวสินค้า #ป้ายยา #ของใช้ในบ้าน`
+      };
+
+      return { product: shortName, hookLabel: hk.hookLabel, shots, ttsScript, captions };
+    }
+
+    async function callGeminiShopeeGenerator(productRaw, hookType, apiKey) {
+      const hookDescMap = {
+        problem: 'Problem Hook (จี้ปัญหาที่คนดูเจอบ่อยทันที)',
+        curiosity: 'Curiosity Hook (เปิดด้วยความสงสัยหรือความลับ)',
+        contrast: 'Visual Contrast Hook (โชว์ความต่าง Before / After ในเฟรมแรกทันที)',
+        value: 'Value Shock Hook (เปิดด้วยความคุ้มค่าที่จับต้องได้)'
+      };
+      const prompt = `คุณคือผู้เชี่ยวชาญผลิตคลิปสั้นปักตะกร้า 9:16 ตามกฎ shopee-affiliate-clip
+ข้อมูลสินค้า/ลิงก์: ${productRaw}
+สูตรฮุกที่เลือก: ${hookDescMap[hookType] || hookDescMap.problem}
+
+กฎสำคัญ:
+1. ห้ามเปิดคลิปด้วยชื่อสินค้าเต็มๆ หรือ "วันนี้จะมารีวิว..." ต้องเปิดด้วยผลลัพธ์/ปัญหาตั้งแต่ 0.0 วินาที
+2. แบ่งเป็น 3 ช็อต (ช็อตละ 8 วินาที: 0-8 วิ, 8-16 วิ, 16-24 วิ)
+3. บทพากย์ (Thai TTS Friendly) ภาษาพูดธรรมชาติ แต่ละช็อตไม่เกิน 18-22 คำ
+4. ซับเด้ง (Kinetic Subtitles) บรรทัดละ 4-6 คำ (แบ่ง 2 บรรทัดด้วย \\n) ใส่ [เน้นคำ]
+5. ลำดับมุมกล้อง: Shot 1 = Extreme Close-up, Shot 2 = POV / Hand-held Demo, Shot 3 = Product Hero + CTA
+6. AI Video Prompts เป็นภาษาอังกฤษ ระบุ 9:16 vertical, hand/product framing only, natural lighting, no text, no faces, safe zone top 15% and bottom 25% clear, 8 seconds
+7. ห้ามใส่ราคาตัวเลขตรงๆ ในบทพูดหรือแคปชัน (เพื่อผ่านกฎ TikTok Shop)
+
+ตอบเป็น JSON เท่านั้น ตามโครงสร้างนี้:
+{
+  "product": "ชื่อเรียกสั้นๆ ของสินค้า",
+  "hookLabel": "ชื่อสูตรฮุก",
+  "shots": [
+    { "time": "0-8 วิ", "role": "HOOK", "camera": "Extreme Close-up", "voice": "...", "subtitle": "บรรทัด1\\n[เน้นคำ] บรรทัด2", "sfx": "[SFX: Whoosh]", "aiPrompt": "..." },
+    { "time": "8-16 วิ", "role": "DEMO", "camera": "POV / Hand-held Demo", "voice": "...", "subtitle": "...", "sfx": "[SFX: Pop]", "aiPrompt": "..." },
+    { "time": "16-24 วิ", "role": "CTA", "camera": "Product Hero + CTA", "voice": "...", "subtitle": "...", "sfx": "[SFX: Ding]", "aiPrompt": "..." }
+  ],
+  "ttsScript": "บทพากย์รวมแยกตามจังหวะหายใจพร้อมกำกับโทนเสียง",
+  "captions": {
+    "shopee": "แคปชัน + แฮชแท็ก Shopee Video",
+    "tiktok": "แคปชัน + แฮชแท็ก TikTok Shop",
+    "reels": "แคปชัน + แฮชแท็ก FB Reels"
+  }
+}`;
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.7 }
+        })
+      });
+      if (!res.ok) throw new Error(`Gemini API Error (${res.status})`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      return JSON.parse(rawText);
+    }
+
+    function applyShopeePackageToStudio(pkg) {
+      lastShopeePackage = pkg;
+      stopPlayback();
+      setAspectRatio('9:16');
+      state.studioMode = 'shop';
+      state.ctaEnabled = true;
+      state.synthMode = 'upbeat';
+      state.topBadgeText = `รีวิวใช้จริง • ${pkg.product || 'ป้ายยาสายเนียน'}`;
+      state.ctaText = 'พิกัดปักไว้ให้ในตะกร้ามุมซ้ายแล้วนะ 🛒';
+      state.caption = pkg.captions?.tiktok || pkg.captions?.shopee || '';
+      updateModeButtonsUI();
+
+      const themes = [
+        { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🔥', label: 'SHOT 1 (0-8 วิ): HOOK & PROBLEM\nExtreme Close-up' },
+        { bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', emoji: '✨', label: 'SHOT 2 (8-16 วิ): DEMO & BENEFIT\nPOV / Hand-held Demo' },
+        { bg1: '#14532d', bg2: '#052e16', accent: '#34d399', emoji: '🛒', label: 'SHOT 3 (16-24 วิ): PROOF & CTA\nProduct Hero + CTA' }
+      ];
+      const styles = ['yellow_black', 'white_outline', 'lime_pop'];
+      const positions = ['top', 'lower', 'top'];
+      const motions = ['punch', 'zoom_in', 'zoom_out'];
+      const transitions = ['cut', 'cut', 'flash'];
+
+      state.scenes = (pkg.shots || []).slice(0, 3).map((s, idx) => createDefaultScene({
+        role: s.role || (idx === 0 ? 'HOOK' : idx === 1 ? 'DEMO' : 'CTA'),
+        duration: 8.0,
+        text: s.subtitle || s.voice || '',
+        subtext: `${s.sfx || ''} • ${s.camera || ''}`.trim(),
+        ttsText: s.voice || '',
+        sfx: s.sfx || '',
+        aiPrompt: s.aiPrompt || '',
+        textStyle: styles[idx] || 'yellow_black',
+        textPos: positions[idx] || 'top',
+        fontSize: 44,
+        motion: motions[idx] || 'zoom_in',
+        fitMode: 'cover',
+        filter: idx === 1 ? 'crisp' : 'vibrant',
+        transition: transitions[idx] || 'cut',
+        demoTheme: themes[idx] || themes[0]
+      }));
+
+      state.activeSceneId = state.scenes[0]?.id || null;
+      state.currentTime = 0;
+
+      document.getElementById('cta-enabled').checked = true;
+      document.getElementById('cta-text').value = state.ctaText;
+      document.getElementById('badge-text').value = state.topBadgeText;
+      document.getElementById('post-caption').value = state.caption;
+      const synthSel = document.getElementById('synth-sound-mode');
+      if (synthSel) synthSel.value = 'upbeat';
+
+      refreshUI();
+      renderCurrentFrame();
+    }
+
+    async function generateShopeeAffiliatePackage() {
+      const inputEl = document.getElementById('shopee-product-input');
+      const hookEl = document.getElementById('shopee-hook-select');
+      const statusEl = document.getElementById('shopee-gen-status');
+      const productRaw = (inputEl?.value || '').trim();
+      const hookType = hookEl?.value || 'problem';
+
+      if (!productRaw) {
+        alert('กรุณาวางลิงก์ Shopee หรือพิมพ์ชื่อสินค้าและจุดเด่นก่อนครับ');
+        inputEl?.focus();
+        return;
+      }
+
+      const apiKey = (document.getElementById('gemini-api-key')?.value || localStorage.getItem('tcs_gemini_key') || '').trim();
+      if (statusEl) {
+        statusEl.textContent = apiKey ? '⏳ กำลังใช้ Gemini สร้างแพ็กเกจ Shopee 8s × 3...' : '⚡ กำลังสร้างแพ็กเกจ Shopee 8s × 3 (โหมดเทมเพลตอัตโนมัติ)...';
+        statusEl.classList.remove('hidden');
+      }
+
+      let pkg = null;
+      if (apiKey) {
+        try {
+          pkg = await callGeminiShopeeGenerator(productRaw, hookType, apiKey);
+          if (statusEl) statusEl.textContent = '✓ สร้างแพ็กเกจด้วย Gemini AI สำเร็จ! (โหลดลง Timeline 24 วิแล้ว)';
+        } catch (err) {
+          pkg = buildOfflineShopeePackage(productRaw, hookType);
+          if (statusEl) statusEl.textContent = '⚠ Gemini ขัดข้อง ใช้เทมเพลตอัตโนมัติแทนแล้ว (โหลดลง Timeline 24 วิแล้ว)';
+        }
+      } else {
+        pkg = buildOfflineShopeePackage(productRaw, hookType);
+        if (statusEl) statusEl.textContent = '✓ โหลดแพ็กเกจ 8s × 3 ลง Timeline แล้ว (ใส่ Gemini Key ในแท็บเสียงเพื่อเจนคำเฉพาะสินค้า)';
+      }
+
+      applyShopeePackageToStudio(pkg);
+      openShopeePackageModal();
+    }
+
+    function openShopeePackageModal() {
+      const modal = document.getElementById('shopee-package-modal');
+      if (!modal) return;
+      if (!lastShopeePackage) {
+        const currentScenes = state.scenes.slice(0, 3);
+        lastShopeePackage = {
+          product: 'โปรเจกต์ปัจจุบัน',
+          hookLabel: 'Shopee Affiliate 8s × 3',
+          shots: currentScenes.map((sc, i) => ({
+            time: `${i * 8}-${(i + 1) * 8} วิ`,
+            role: sc.role,
+            camera: i === 0 ? 'Extreme Close-up' : i === 1 ? 'POV / Hand-held Demo' : 'Product Hero + CTA',
+            voice: sc.ttsText || sc.text || '',
+            subtitle: sc.text || '',
+            sfx: sc.sfx || (i === 0 ? '[SFX: Whoosh]' : i === 1 ? '[SFX: Pop]' : '[SFX: Ding]'),
+            aiPrompt: sc.aiPrompt || `9:16 vertical, hand/product framing, ${sc.role}, natural lighting, no text, no faces, 8 seconds`
+          })),
+          ttsScript: currentScenes.map((sc, i) => `ช็อต ${i + 1} (${i * 8}-${(i + 1) * 8} วิ):\n${sc.ttsText || sc.text || ''}`).join('\n\n'),
+          captions: {
+            shopee: state.caption || PRESETS.shopee_affiliate.caption,
+            tiktok: state.caption || PRESETS.shopee_affiliate.caption,
+            reels: state.caption || PRESETS.shopee_affiliate.caption
+          }
+        };
+      }
+
+      const pkg = lastShopeePackage;
+      const tbody = document.getElementById('shopee-modal-tbody');
+      if (tbody) {
+        tbody.innerHTML = (pkg.shots || []).map((s, idx) => `
+          <tr class="border-b border-[var(--border)] align-top">
+            <td class="p-2 font-mono whitespace-nowrap">Shot ${idx + 1}<br><span class="text-[var(--muted-foreground)]">${escapeHtml(s.time)}</span></td>
+            <td class="p-2">${escapeHtml(s.camera)}</td>
+            <td class="p-2">${escapeHtml(s.voice)}</td>
+            <td class="p-2 whitespace-pre-line font-semibold text-[var(--primary)]">${escapeHtml(s.subtitle)}</td>
+            <td class="p-2 font-mono text-[var(--success)]">${escapeHtml(s.sfx)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const promptsEl = document.getElementById('shopee-modal-prompts');
+      if (promptsEl) {
+        promptsEl.value = (pkg.shots || []).map((s, idx) => `[Shot ${idx + 1} | ${s.time} | ${s.camera}]\n${s.aiPrompt}`).join('\n\n');
+      }
+      const ttsEl = document.getElementById('shopee-modal-tts');
+      if (ttsEl) ttsEl.value = pkg.ttsScript || '';
+      const capEl = document.getElementById('shopee-modal-captions');
+      if (capEl) {
+        capEl.value = `=== Shopee Video ===\n${pkg.captions?.shopee || ''}\n\n=== TikTok Shop ===\n${pkg.captions?.tiktok || ''}\n\n=== FB Reels ===\n${pkg.captions?.reels || ''}`;
+      }
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeShopeePackageModal() {
+      const modal = document.getElementById('shopee-package-modal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function copyShopeeField(elementId, btn) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      navigator.clipboard?.writeText(el.value || '').then(() => {
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = '✓ คัดลอกแล้ว';
+          setTimeout(() => { btn.textContent = orig; }, 1500);
+        }
+      });
+    }
+
     init();
   </script>
+
+  <!-- Shopee Affiliate 4-Part Package Modal -->
+  <div id="shopee-package-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm items-center justify-center p-3 sm:p-5">
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden stage-shadow">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 border-b border-[var(--border)] bg-[var(--content)]">
+        <div>
+          <h3 class="text-sm font-bold text-[var(--primary)]">🛍️ แพ็กเกจคลิปสั้น Shopee Affiliate (4 ส่วนพร้อมผลิต)</h3>
+          <p class="text-xs text-[var(--muted-foreground)]">สัดส่วน 9:16 • Safe Zone บน 15% / ล่าง 25% • 3 ช็อต × 8 วินาที (รวม 24 วินาที)</p>
+        </div>
+        <button type="button" onclick="closeShopeePackageModal()" class="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs hover:opacity-80 cursor-pointer">
+          ✕ ปิด
+        </button>
+      </div>
+      <div class="p-4 overflow-y-auto thin-scroll space-y-4 text-xs">
+        <div>
+          <div class="font-bold mb-1.5">1. ตาราง Storyboard รายช็อต (8s × 3 Shots)</div>
+          <div class="overflow-x-auto rounded-lg border border-[var(--border)]">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-[var(--content)] text-[var(--muted-foreground)] border-b border-[var(--border)]">
+                <tr>
+                  <th class="p-2">ช็อต/เวลา</th>
+                  <th class="p-2">มุมกล้อง 9:16</th>
+                  <th class="p-2">บทพากย์ (18-22 คำ)</th>
+                  <th class="p-2">ซับเด้ง</th>
+                  <th class="p-2">SFX</th>
+                </tr>
+              </thead>
+              <tbody id="shopee-modal-tbody" class="bg-[var(--card)]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold">2. AI Video Prompts (ภาษาอังกฤษ 8s/ช็อต • 9:16 • Hand/Product-Only • No Text • No Faces)</span>
+            <button type="button" onclick="copyShopeeField('shopee-modal-prompts', this)" class="px-2.5 py-1 rounded bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">📋 คัดลอก Prompts</button>
+          </div>
+          <textarea id="shopee-modal-prompts" rows="6" readonly class="w-full p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] font-mono text-[11px] leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold">3. บทพากย์รวมสำหรับอัดเสียง / TTS (แยกตามจังหวะหายใจ)</span>
+            <button type="button" onclick="copyShopeeField('shopee-modal-tts', this)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">📋 คัดลอกบทพากย์</button>
+          </div>
+          <textarea id="shopee-modal-tts" rows="5" readonly class="w-full p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] leading-relaxed"></textarea>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-bold">4. แคปชันและแฮชแท็กพร้อมโพสต์ (Shopee Video / TikTok / FB Reels)</span>
+            <button type="button" onclick="copyShopeeField('shopee-modal-captions', this)" class="px-2.5 py-1 rounded border border-[var(--border)] bg-[var(--content)] font-medium cursor-pointer">📋 คัดลอกแคปชัน</button>
+          </div>
+          <textarea id="shopee-modal-captions" rows="6" readonly class="w-full p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] leading-relaxed"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
