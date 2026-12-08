@@ -52,9 +52,110 @@
       border-color: var(--primary) !important;
       box-shadow: 0 0 0 1px var(--primary);
     }
+    body.easy-on { padding-bottom: 0 !important; }
+    .easy-hook.active { border-color: var(--primary); background: rgba(245, 158, 11, 0.14); }
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen">
+  <!-- ================= EASY MODE (โหมดง่าย: กดแล้วใช้ได้เลย) ================= -->
+  <div id="easy-mode" class="hidden min-h-screen pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+    <header class="sticky top-0 z-30 bg-[var(--card)]/95 backdrop-blur border-b border-[var(--border)] px-4 py-3">
+      <div class="max-w-md mx-auto flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-9 h-9 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center text-lg">🛍️</div>
+          <div>
+            <div class="text-base font-bold leading-tight">ทำคลิปขายของ</div>
+            <div class="text-xs text-[var(--muted-foreground)]">3 ขั้นตอน ได้คลิป 24 วิ</div>
+          </div>
+        </div>
+        <button type="button" onclick="setUiMode('pro')" class="px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium cursor-pointer">
+          ⚙️ โหมดโปร
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-md mx-auto px-4 pt-4 space-y-4">
+      <!-- Step 1 -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <div class="text-base font-bold">① ขายอะไร?</div>
+        <textarea id="easy-product" rows="3" placeholder="วางลิงก์ Shopee หรือพิมพ์ชื่อสินค้า เช่น&#10;เครื่องดูดฝุ่นไร้สาย ดูดแรง ชาร์จ USB"
+          class="w-full px-3.5 py-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-base leading-relaxed resize-none focus:outline-none focus:border-[var(--primary)]"></textarea>
+      </section>
+
+      <!-- Step 2 -->
+      <section class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-2.5">
+        <div class="text-base font-bold">② เปิดคลิปแบบไหน?</div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" data-hook="problem" onclick="pickEasyHook('problem')" class="easy-hook active text-left p-3 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            <div class="text-2xl">😩</div>
+            <div class="text-sm font-bold mt-1">จี้ปัญหา</div>
+            <div class="text-xs text-[var(--muted-foreground)]">"เบื่อไหมเวลา..."</div>
+          </button>
+          <button type="button" data-hook="curiosity" onclick="pickEasyHook('curiosity')" class="easy-hook text-left p-3 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            <div class="text-2xl">🤫</div>
+            <div class="text-sm font-bold mt-1">ชวนสงสัย</div>
+            <div class="text-xs text-[var(--muted-foreground)]">"เพิ่งรู้ว่าทำได้..."</div>
+          </button>
+          <button type="button" data-hook="contrast" onclick="pickEasyHook('contrast')" class="easy-hook text-left p-3 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            <div class="text-2xl">⚡</div>
+            <div class="text-sm font-bold mt-1">ก่อน / หลัง</div>
+            <div class="text-xs text-[var(--muted-foreground)]">เห็นผลต่างทันที</div>
+          </button>
+          <button type="button" data-hook="value" onclick="pickEasyHook('value')" class="easy-hook text-left p-3 rounded-xl border-2 border-[var(--border)] bg-[var(--content)] cursor-pointer">
+            <div class="text-2xl">💎</div>
+            <div class="text-sm font-bold mt-1">คุ้มเกินราคา</div>
+            <div class="text-xs text-[var(--muted-foreground)]">"จ่ายแค่นี้ได้ครบ"</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Create Button -->
+      <button id="easy-create-btn" type="button" onclick="easyCreateClip()"
+        class="w-full h-14 rounded-2xl bg-[var(--primary)] text-[var(--primary-foreground)] text-lg font-bold shadow-lg active:scale-[0.98] transition cursor-pointer">
+        ✨ สร้างคลิปเลย
+      </button>
+
+      <!-- Step 3: Result -->
+      <section id="easy-result" class="hidden bg-[var(--card)] border border-[var(--primary)]/60 rounded-2xl p-4 space-y-3">
+        <div class="text-base font-bold">③ คลิปพร้อมแล้ว! 🎉</div>
+        <div id="easy-stage-slot" class="flex justify-center"></div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button id="easy-play-btn" type="button" onclick="togglePlayback()" class="h-12 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold cursor-pointer">
+            ▶ เล่นดู
+          </button>
+          <button type="button" onclick="startExportVideo()" class="h-12 rounded-xl bg-emerald-500 text-black text-sm font-bold cursor-pointer">
+            ⬇ ดาวน์โหลดคลิป
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+          <div class="text-sm font-semibold">📷 ใส่รูป/คลิปสินค้าจริง <span class="text-xs font-normal text-[var(--muted-foreground)]">(ไม่ใส่ก็ได้)</span></div>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="easyPickMedia(0)" class="easy-media-btn h-11 rounded-lg border border-dashed border-[var(--border)] text-xs font-medium cursor-pointer">ช็อต 1</button>
+            <button type="button" onclick="easyPickMedia(1)" class="easy-media-btn h-11 rounded-lg border border-dashed border-[var(--border)] text-xs font-medium cursor-pointer">ช็อต 2</button>
+            <button type="button" onclick="easyPickMedia(2)" class="easy-media-btn h-11 rounded-lg border border-dashed border-[var(--border)] text-xs font-medium cursor-pointer">ช็อต 3</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" onclick="easyCopy('caption', this)" class="h-11 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">📋 คัดลอกแคปชัน</button>
+          <button type="button" onclick="easyCopy('prompts', this)" class="h-11 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold cursor-pointer">🎬 คัดลอก Prompt AI</button>
+        </div>
+        <button type="button" onclick="openShopeePackageModal()" class="w-full text-xs underline text-[var(--muted-foreground)] cursor-pointer">ดูบทพากย์และแพ็กเกจทั้งหมด</button>
+      </section>
+
+      <!-- Optional Gemini Key -->
+      <details class="bg-[var(--card)] border border-[var(--border)] rounded-2xl px-4 py-3">
+        <summary class="text-xs text-[var(--muted-foreground)] cursor-pointer">🔑 อยากให้ AI เขียนบทเฉพาะสินค้า? ใส่ Gemini Key (ไม่บังคับ)</summary>
+        <input id="easy-gemini-key" type="password" placeholder="วาง Gemini API Key (เก็บไว้ในเครื่องคุณเท่านั้น)"
+          oninput="syncEasyGeminiKey(this.value)"
+          class="mt-2.5 w-full px-3 py-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm" />
+      </details>
+    </main>
+  </div>
+  <!-- ================= END EASY MODE ================= -->
+
   <div id="app" class="flex flex-col min-h-screen">
     <!-- Top Header Bar -->
     <header class="sticky top-0 z-30 bg-[var(--card)] border-b border-[var(--border)] px-3 sm:px-5 py-2.5">
@@ -91,6 +192,12 @@
             class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer">
             <span id="compliance-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
             <span id="compliance-label">ผ่านกฎ TikTok Shop</span>
+          </button>
+
+          <!-- Back to Easy Mode -->
+          <button type="button" onclick="setUiMode('easy')" title="กลับโหมดง่าย"
+            class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-[var(--primary)] bg-[var(--content)] text-xs font-semibold text-[var(--primary)] hover:opacity-90 transition cursor-pointer">
+            <span>✨</span><span>โหมดง่าย</span>
           </button>
 
           <!-- Save / Load Project -->
@@ -3863,7 +3970,7 @@
       renderCurrentFrame();
     }
 
-    async function generateShopeeAffiliatePackage() {
+    async function generateShopeeAffiliatePackage(opts = {}) {
       const inputEl = document.getElementById('shopee-product-input');
       const hookEl = document.getElementById('shopee-hook-select');
       const statusEl = document.getElementById('shopee-gen-status');
@@ -3897,7 +4004,8 @@
       }
 
       applyShopeePackageToStudio(pkg);
-      openShopeePackageModal();
+      if (!opts.skipModal) openShopeePackageModal();
+      return pkg;
     }
 
     function openShopeePackageModal() {
@@ -3974,7 +4082,121 @@
       });
     }
 
+    // ================= EASY MODE =================
+    let easyHook = 'problem';
+    let stageHome = null;
+
+    function setUiMode(mode) {
+      const easy = mode !== 'pro';
+      localStorage.setItem('tcs_ui_mode', easy ? 'easy' : 'pro');
+      document.getElementById('easy-mode').classList.toggle('hidden', !easy);
+      document.getElementById('app').classList.toggle('hidden', easy);
+      document.body.classList.toggle('easy-on', easy);
+
+      const stage = document.getElementById('stage-wrapper');
+      if (stage && !stageHome) stageHome = { parent: stage.parentNode, next: stage.nextSibling };
+      if (stage) {
+        if (easy) {
+          document.getElementById('easy-stage-slot').appendChild(stage);
+        } else if (stageHome) {
+          stageHome.parent.insertBefore(stage, stageHome.next);
+        }
+      }
+      window.scrollTo({ top: 0 });
+      renderCurrentFrame();
+    }
+
+    function pickEasyHook(hook) {
+      easyHook = hook;
+      document.querySelectorAll('.easy-hook').forEach(b => b.classList.toggle('active', b.dataset.hook === hook));
+    }
+
+    function syncEasyGeminiKey(val) {
+      const v = (val || '').trim();
+      localStorage.setItem('tcs_gemini_key', v);
+      const proKey = document.getElementById('gemini-api-key');
+      if (proKey) proKey.value = v;
+    }
+
+    async function easyCreateClip() {
+      const product = (document.getElementById('easy-product').value || '').trim();
+      if (!product) {
+        alert('พิมพ์ชื่อสินค้า หรือวางลิงก์ Shopee ก่อนนะครับ 🙂');
+        document.getElementById('easy-product').focus();
+        return;
+      }
+      const btn = document.getElementById('easy-create-btn');
+      btn.disabled = true;
+      btn.textContent = '⏳ กำลังสร้างคลิป...';
+      document.getElementById('shopee-product-input').value = product;
+      document.getElementById('shopee-hook-select').value = easyHook;
+      try {
+        await generateShopeeAffiliatePackage({ skipModal: true });
+        document.querySelectorAll('.easy-media-btn').forEach((b, i) => {
+          b.textContent = `ช็อต ${i + 1}`;
+          b.classList.remove('border-emerald-400', 'text-emerald-400');
+        });
+        const result = document.getElementById('easy-result');
+        result.classList.remove('hidden');
+        setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🔄 สร้างใหม่อีกแบบ';
+      }
+    }
+
+    function easyPickMedia(idx) {
+      const sc = state.scenes[idx];
+      if (!sc) return;
+      state.activeSceneId = sc.id;
+      const picker = document.createElement('input');
+      picker.type = 'file';
+      picker.accept = 'image/*,video/*';
+      picker.onchange = async () => {
+        const file = picker.files?.[0];
+        if (!file) return;
+        state.activeSceneId = sc.id;
+        await ingestMediaFiles([file], true);
+        const b = document.querySelectorAll('.easy-media-btn')[idx];
+        if (b) {
+          b.textContent = `✓ ช็อต ${idx + 1}`;
+          b.classList.add('border-emerald-400', 'text-emerald-400');
+        }
+        jumpToSceneStart(sc.id);
+      };
+      picker.click();
+    }
+
+    function easyCopy(kind, btn) {
+      const pkg = lastShopeePackage;
+      if (!pkg) return;
+      const text = kind === 'caption'
+        ? (pkg.captions?.tiktok || pkg.captions?.shopee || '')
+        : (pkg.shots || []).map((s, i) => `[Shot ${i + 1} | ${s.time}]\n${s.aiPrompt}`).join('\n\n');
+      navigator.clipboard?.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = '✓ คัดลอกแล้ว';
+        setTimeout(() => { btn.textContent = orig; }, 1500);
+      });
+    }
+
+    setInterval(() => {
+      const b = document.getElementById('easy-play-btn');
+      if (b) b.textContent = state.isPlaying ? '⏸ หยุด' : '▶ เล่นดู';
+    }, 300);
+
+    function initUiMode() {
+      const savedKey = localStorage.getItem('tcs_gemini_key') || '';
+      const ek = document.getElementById('easy-gemini-key');
+      if (ek) ek.value = savedKey;
+      const params = new URLSearchParams(window.location.search);
+      const saved = localStorage.getItem('tcs_ui_mode');
+      const mode = params.get('ui') || (params.get('mode') ? 'pro' : (saved || 'easy'));
+      setUiMode(mode);
+    }
+
     init();
+    initUiMode();
   </script>
 
   <!-- Shopee Affiliate 4-Part Package Modal -->
