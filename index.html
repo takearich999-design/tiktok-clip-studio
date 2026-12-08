@@ -186,6 +186,10 @@
               <div class="text-xs font-semibold">👻 EP.01 เสียงเคาะประตูตี 3 (58 วิ • 35mm)</div>
               <div class="text-xs text-[var(--muted-foreground)]">เรื่องเล่าหลอนฟิล์มมืด + ภาพจริง 6 ฉาก + ฟ้าผ่า</div>
             </button>
+            <button type="button" onclick="loadTemplatePreset('horror_ep02')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🏚️ EP.02 หอพักเก่าห้องหมายเลข 4 กทม. (56 วิ)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">เสียงเดินบนฝ้าชั้นบนสุด + หักมุมช่องเซอร์วิส</div>
+            </button>
             <button type="button" onclick="loadTemplatePreset('dog_treats')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
               <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">Hook น้องหมาชอบมาก ➔ เทสจริง ➔ ตะกร้าเหลือง</div>
@@ -388,6 +392,23 @@
               class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
             <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรอง / เสียงเอฟเฟกต์ (ไม่บังคับ) เช่น (เสียงประตูเอี๊ยด...)"
               class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
+
+            <!-- Per-Scene Voiceover Quick Bar -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-1">
+              <button type="button" onclick="speakActiveScenePreview()"
+                class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:border-[var(--primary)] cursor-pointer">
+                🔊 พากย์ไทย AI ฉากนี้
+              </button>
+              <button id="btn-scene-mic" type="button" onclick="toggleSceneMicRecord()"
+                class="px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:border-[var(--primary)] cursor-pointer">
+                🎙️ อัดเสียงฉากนี้ (ลง MP4)
+              </button>
+              <button id="btn-clear-scene-voice" type="button" onclick="clearActiveSceneVoice()"
+                class="hidden px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs text-[var(--error)] cursor-pointer">
+                ลบเสียงฉากนี้
+              </button>
+            </div>
+            <div id="scene-voice-status" class="hidden text-xs text-[var(--success)]"></div>
           </div>
 
           <!-- Text Styling Grid -->
@@ -525,11 +546,52 @@
           </label>
         </div>
 
-        <!-- TAB 3: Audio, Compliance Guard & Caption Copy -->
+        <!-- TAB 3: Thai AI TTS, Audio Mixer, Compliance Guard & Caption Copy -->
         <div id="rtab-audio" class="hidden space-y-3">
+          <!-- Built-in Thai AI Voiceover (Web Speech TTS) -->
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h2 class="text-xs font-bold">🗣️ พากย์เสียง AI ภาษาไทยในตัวเว็บ (ฟรี)</h2>
+              <button type="button" onclick="speakActiveScenePreview()"
+                class="px-2.5 py-1 rounded-md bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold cursor-pointer">
+                🔊 ลองฟัง
+              </button>
+            </div>
+
+            <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+              <span>พากย์เสียงไทยอัตโนมัติตามฉากตอนกดเล่น</span>
+              <input id="tts-enabled" type="checkbox" checked onchange="updateGlobal('ttsEnabled', this.checked)" />
+            </label>
+
+            <div class="grid grid-cols-2 gap-2">
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">เสียงภาษาไทย (แนะนำ Edge)</span>
+                <select id="tts-voice-select" onchange="updateGlobal('ttsVoiceURI', this.value)" class="w-full px-2 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                  <option value="">อัตโนมัติ (th-TH)</option>
+                </select>
+              </label>
+              <label class="text-xs space-y-1">
+                <span class="text-[var(--muted-foreground)]">ความเร็วพูด: <strong id="tts-rate-val" class="font-mono">1.0x</strong></span>
+                <input id="tts-rate" type="range" min="0.75" max="1.35" step="0.05" value="1.0" oninput="updateGlobal('ttsRate', parseFloat(this.value))" class="w-full mt-1.5" />
+              </label>
+            </div>
+
+            <div class="p-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] leading-relaxed space-y-1.5">
+              <div>💡 <strong>ทิปส่งออกไฟล์ MP4 พร้อมเสียงพากย์:</strong> พากย์ TTS ในเบราว์เซอร์ใช้ฟังพรีวิวสดทันที (เบราว์เซอร์ล็อกไม่ให้อัดเสียงระบบตรงๆ) หากต้องการฝังเสียงพากย์ลง MP4 เลือกได้ 2 วิธี:</div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="toggleSceneMicRecord()" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer hover:border-[var(--primary)]">
+                  🎙️ อัดเสียงไมค์ทีละฉาก (ลง MP4 เลย)
+                </button>
+                <button type="button" onclick="exportWindowsEdgeTtsJson()" class="px-2 py-1 rounded bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] font-medium cursor-pointer hover:border-[var(--primary)]">
+                  ⚡ ส่งออก JSON รัน Edge-TTS บน Windows
+                </button>
+              </div>
+            </div>
+          </div>
+
           <!-- Audio Controls -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
-            <h2 class="text-xs font-bold">🎵 เพลงประกอบ / เสียงพากย์ / บรรยากาศหลอน</h2>
+            <h2 class="text-xs font-bold">🎵 เพลงประกอบ / เสียงพากย์ MP3 / บรรยากาศหลอน</h2>
             <div class="flex flex-wrap gap-2">
               <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">
                 + อัปโหลดเสียงพากย์/เพลง (MP3/WAV)
@@ -603,6 +665,9 @@
       topBadgeText: 'หอพักลุงมั่น 900 บาท • EP.1',
       progressBarEnabled: true,
       synthMode: 'horror_drone',
+      ttsEnabled: true,
+      ttsVoiceURI: '',
+      ttsRate: 1.0,
       audioVolume: 0.6,
       bgmAudio: null,
       bgmFileName: '',
@@ -618,6 +683,11 @@
     let synthBeatTimer = null;
     let horrorActiveNodes = [];
     let previewMasterGain = null;
+    let lastSpokenSceneId = null;
+    let micRecorder = null;
+    let micStream = null;
+    let micChunks = [];
+    let micRecordingSceneId = null;
 
     const canvas = document.getElementById('preview-canvas');
     const ctx = canvas.getContext('2d');
@@ -699,6 +769,82 @@
             textStyle: 'horror_blood', textPos: 'center', fontSize: 40,
             motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
             demoTheme: { bg1: '#09090b', bg2: '#020617', accent: '#ef4444', emoji: '🚪', label: 'โปรดติดตาม EP.2' }
+          }
+        ]
+      },
+      horror_ep02: {
+        mode: 'horror',
+        ctaEnabled: false,
+        synthMode: 'horror_drone',
+        topBadgeText: 'หลอน 60 วิ • EP.02 ห้องหมายเลข 4 กทม.',
+        ctaText: 'กดติดตามไว้ฟังตำนานตอนต่อไป 🕯️',
+        caption: 'ใครเคยเช่าหอพักเก่าในกรุงเทพฯ แล้วได้ยินเสียงคนเดินบนห้องข้างบนตอนเที่ยงคืน… ทั้งที่เราอยู่ชั้นบนสุดบ้างครับ?! 🏚️😱 คอมเมนต์ประสบการณ์หอพักเก่าของคุณไว้เลย!\n\n#เรื่องหลอน60วิ #หอพักเก่า #เรื่องลี้ลับ #เรื่องผีกรุงเทพ #ตำนานไทย',
+        scenes: [
+          {
+            role: 'HOOK', duration: 6.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_01_door.jpg',
+            mediaName: 'EP02_01_ประตูห้อง4.jpg',
+            text: 'อย่าเช่าห้องที่ค่าเช่าถูกผิดปกติ…\nโดยเฉพาะห้องที่มีกระจกติดหน้าประตู',
+            subtext: 'หอพักเก่าซอยลึก ย่านใจกลางกรุงเทพฯ',
+            textStyle: 'horror_blood', textPos: 'top', fontSize: 42,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_thunder', transition: 'fade',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#ef4444', emoji: '🚪', label: 'EP.02 ห้องหมายเลข 4' }
+          },
+          {
+            role: 'SETUP', duration: 10.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_02_alley.jpg',
+            mediaName: 'EP02_02_ซอยหอพักเก่า.jpg',
+            text: 'นักศึกษาปี 1 ย้ายเข้าห้องหมายเลข 4\nชั้นบนสุดของตึกเก่า 4 ชั้น',
+            subtext: 'เพราะราคาถูกกว่าหอข้างๆ เกือบครึ่ง',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'pan_right', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#f59e0b', emoji: '🏢', label: 'ซอยหอพักเก่า กทม.' }
+          },
+          {
+            role: 'SETUP', duration: 10.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_03_clock.jpg',
+            mediaName: 'EP02_03_เสียงฝีเท้าเที่ยงคืน.jpg',
+            text: 'ทุกคืนเวลาเที่ยงคืนตรง… ตึก… ตึก… ตึก…\nมีเสียงคนเดินลากเท้าวนไปมาบนเพดาน',
+            subtext: 'เหมือนคนเดินหาอะไรสักอย่างอยู่ชั้นบน',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_thunder', transition: 'fade',
+            demoTheme: { bg1: '#0f172a', bg2: '#020617', accent: '#38bdf8', emoji: '🕛', label: 'เสียงเดินบนเพดาน' }
+          },
+          {
+            role: 'PROOF', duration: 10.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_04_porch.jpg',
+            mediaName: 'EP02_04_ถามคนดูแลหอ.jpg',
+            text: 'เขาทนไม่ไหวเลยเดินลงไปฟ้องคนดูแลหอ\nว่าคนชั้น 5 เดินเสียงดังรบกวนทุกคืน',
+            subtext: 'คนดูแลหอหน้าซีดลงทันทีแล้วตอบเบาๆ ว่า…',
+            textStyle: 'horror_cinema', textPos: 'top', fontSize: 40,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#1c1917', bg2: '#09090b', accent: '#f59e0b', emoji: '🔑', label: 'คำตอบจากคนดูแลหอ' }
+          },
+          {
+            role: 'TWIST', duration: 12.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#fb7185',
+            imageUrl: './assets/ep01/scene_05_room.jpg',
+            mediaName: 'EP02_05_ฝ้าเพดานแง้ม.jpg',
+            text: '"ตึกนี้มีแค่ 4 ชั้นนะน้อง… ไม่มีชั้น 5"\nคืนนั้นเขาแหงนมองฝ้าเพดานในห้องตัวเอง',
+            subtext: 'ช่องเซอร์วิสบนฝ้า… แง้มออกกว้างกว่าเมื่อเช้า!',
+            textStyle: 'horror_blood', textPos: 'center', fontSize: 40,
+            motion: 'shake', fitMode: 'cover', filter: 'horror_thunder', transition: 'flash',
+            demoTheme: { bg1: '#271216', bg2: '#09090b', accent: '#ef4444', emoji: '😱', label: 'ช่องเซอร์วิสบนฝ้า' }
+          },
+          {
+            role: 'OUTRO', duration: 8.0,
+            speaker: 'ผู้บรรยาย', speakerColor: '#e2e8f0',
+            imageUrl: './assets/ep01/scene_06_house.jpg',
+            mediaName: 'EP02_06_ปิดคลิปชวนคุย.jpg',
+            text: 'คืนนี้ถ้าได้ยินเสียงเดินบนเพดาน…\nลองนับดูนะ ว่าตึกคุณมีกี่ชั้น?',
+            subtext: 'ใครเคยอยู่หอพักเก่าแล้วเจอเรื่องแปลก คอมเมนต์เลย!',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#09090b', bg2: '#020617', accent: '#94a3b8', emoji: '🏚️', label: 'ปิดคลิป EP.02' }
           }
         ]
       },
@@ -934,6 +1080,7 @@
     function init() {
       detectCodecSupport();
       setupDropzone();
+      initThaiTtsVoices();
       const params = new URLSearchParams(window.location.search);
       const qMode = params.get('mode');
       const initialMode = (qMode === 'shop' || qMode === 'horror' || qMode === 'drama') ? qMode : 'drama';
@@ -1433,6 +1580,13 @@
         document.getElementById('audio-vol-val').textContent = Math.round(value * 100) + '%';
         if (previewMasterGain) previewMasterGain.gain.value = value;
       }
+      if (key === 'ttsRate') {
+        const el = document.getElementById('tts-rate-val');
+        if (el) el.textContent = Number(value).toFixed(2).replace(/\.00$/, '.0') + 'x';
+      }
+      if (key === 'ttsEnabled' && !value) {
+        stopThaiTts();
+      }
       if (key === 'ctaText' || key === 'topBadgeText') {
         runComplianceCheck();
       }
@@ -1442,6 +1596,192 @@
     function applyCtaPreset(txt) {
       document.getElementById('cta-text').value = txt;
       updateGlobal('ctaText', txt);
+    }
+
+    // =========================================================================
+    // BUILT-IN THAI AI VOICEOVER (Web Speech TTS) + PER-SCENE MIC RECORDER
+    // =========================================================================
+    function initThaiTtsVoices() {
+      if (typeof window.speechSynthesis === 'undefined') return;
+      const populate = () => {
+        const sel = document.getElementById('tts-voice-select');
+        if (!sel) return;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const thaiVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('th'));
+        const currentVal = state.ttsVoiceURI || '';
+        sel.innerHTML = '<option value="">อัตโนมัติ (th-TH)</option>' +
+          thaiVoices.map(v => `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`).join('');
+        if (currentVal && thaiVoices.some(v => v.voiceURI === currentVal)) {
+          sel.value = currentVal;
+        }
+      };
+      populate();
+      window.speechSynthesis.onvoiceschanged = populate;
+    }
+
+    function stopThaiTts() {
+      lastSpokenSceneId = null;
+      if (typeof window.speechSynthesis !== 'undefined') {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+
+    function getSpeakerTtsProfile(speaker) {
+      const sp = (speaker || '').trim();
+      if (sp === 'ตูน') return { rateMul: 1.08, pitch: 1.12, preferFemale: false };
+      if (sp === 'ลุงมั่น') return { rateMul: 0.88, pitch: 0.72, preferFemale: false };
+      if (sp === 'พี่แหวว') return { rateMul: 0.84, pitch: 0.82, preferFemale: true };
+      return { rateMul: 0.96, pitch: 0.94, preferFemale: false };
+    }
+
+    function speakSceneTts(scene) {
+      if (!scene || typeof window.speechSynthesis === 'undefined') return;
+      const rawText = (scene.text || '').replace(/\n+/g, ' ').trim();
+      if (!rawText) return;
+      try { window.speechSynthesis.cancel(); } catch (e) {}
+
+      const utter = new SpeechSynthesisUtterance(rawText);
+      utter.lang = 'th-TH';
+      const prof = getSpeakerTtsProfile(scene.speaker);
+      utter.rate = Math.min(1.6, Math.max(0.6, (state.ttsRate || 1.0) * prof.rateMul));
+      utter.pitch = prof.pitch;
+
+      const voices = window.speechSynthesis.getVoices() || [];
+      const thaiVoices = voices.filter(v => (v.lang || '').toLowerCase().startsWith('th'));
+      let chosen = thaiVoices.find(v => v.voiceURI === state.ttsVoiceURI);
+      if (!chosen && thaiVoices.length) {
+        if (prof.preferFemale) {
+          chosen = thaiVoices.find(v => /premwadee|kanya|female|หญิง/i.test(v.name)) || thaiVoices[0];
+        } else {
+          chosen = thaiVoices.find(v => /niwat|male|ชาย/i.test(v.name)) || thaiVoices[0];
+        }
+      }
+      if (chosen) utter.voice = chosen;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function speakActiveScenePreview() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      if (sc.voiceAudio) {
+        try {
+          sc.voiceAudio.currentTime = 0;
+          sc.voiceAudio.play().catch(() => {});
+          return;
+        } catch (e) {}
+      }
+      if (typeof window.speechSynthesis === 'undefined') {
+        alert('เบราว์เซอร์นี้ไม่รองรับ Web Speech API แนะนำเปิดใน Microsoft Edge หรือ Google Chrome ครับ');
+        return;
+      }
+      speakSceneTts(sc);
+    }
+
+    async function toggleSceneMicRecord() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      const btn = document.getElementById('btn-scene-mic');
+
+      // Stop active recording
+      if (micRecorder && micRecorder.state === 'recording') {
+        micRecorder.stop();
+        if (btn) btn.textContent = '🎙️ อัดเสียงฉากนี้ (ลง MP4)';
+        return;
+      }
+
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('เบราว์เซอร์นี้ไม่รองรับการอัดไมโครโฟน กรุณาเปิดผ่าน HTTPS (Chrome / Edge)');
+        return;
+      }
+
+      try {
+        stopPlayback();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        micChunks = [];
+        micRecordingSceneId = sc.id;
+        micRecorder = new MediaRecorder(micStream);
+        micRecorder.ondataavailable = e => {
+          if (e.data && e.data.size > 0) micChunks.push(e.data);
+        };
+        micRecorder.onstop = () => {
+          if (micStream) {
+            micStream.getTracks().forEach(t => t.stop());
+            micStream = null;
+          }
+          const target = state.scenes.find(s => s.id === micRecordingSceneId);
+          if (target && micChunks.length) {
+            const blob = new Blob(micChunks, { type: micRecorder.mimeType || 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            const aud = new Audio(url);
+            aud.crossOrigin = 'anonymous';
+            aud.onloadedmetadata = () => {
+              if (aud.duration && isFinite(aud.duration) && aud.duration > 1) {
+                target.duration = Math.min(16, Math.max(2, Math.round((aud.duration + 0.4) * 2) / 2));
+                refreshUI();
+              }
+            };
+            target.voiceAudio = aud;
+            target.voiceDuration = 0;
+            refreshUI();
+          }
+          micRecorder = null;
+          micRecordingSceneId = null;
+          if (btn) btn.textContent = '🎙️ อัดเสียงฉากนี้ (ลง MP4)';
+        };
+        micRecorder.start();
+        if (btn) btn.textContent = '⏹ หยุดอัดเสียง (กำลังอัด...)';
+      } catch (err) {
+        alert('ไม่สามารถเข้าถึงไมโครโฟนได้ กรุณากดอนุญาตสิทธิ์ไมโครโฟนในเบราว์เซอร์ครับ');
+      }
+    }
+
+    function clearActiveSceneVoice() {
+      const sc = getActiveScene();
+      if (!sc) return;
+      if (sc.voiceAudio) {
+        try { sc.voiceAudio.pause(); } catch (e) {}
+        sc.voiceAudio = null;
+      }
+      refreshUI();
+    }
+
+    function exportWindowsEdgeTtsJson() {
+      const characters = {};
+      state.scenes.forEach(s => {
+        const sp = (s.speaker || 'ผู้บรรยาย').trim();
+        if (!characters[sp]) {
+          const isFemale = /แหวว|หญิง|แม่|ป้า|น้องสาว/.test(sp);
+          const isOld = /ลุง|ตา|ยาย|ปู่/.test(sp);
+          characters[sp] = {
+            voice: isFemale ? 'th-TH-PremwadeeNeural' : 'th-TH-NiwatNeural',
+            rate: isOld ? '-10%' : (isFemale ? '-12%' : '+4%'),
+            pitch: isOld ? '-14Hz' : (isFemale ? '-8Hz' : '+4Hz'),
+            color: s.speakerColor || '#facc15'
+          };
+        }
+      });
+
+      const payload = {
+        title: state.topBadgeText || 'Thai AI Drama Episode',
+        seriesBadge: state.topBadgeText || '',
+        fps: 30,
+        characters,
+        scenes: state.scenes.map(s => ({
+          speaker: s.speaker || 'ผู้บรรยาย',
+          speakerColor: s.speakerColor || '#facc15',
+          media: s.imageUrl ? s.imageUrl.replace(/^\.\//, '../') : '',
+          motion: s.motion || 'zoom_in',
+          text: s.text || '',
+          subtext: s.subtext || '',
+          spokenText: (s.text || '').replace(/\n+/g, ' ').trim(),
+          pauseAfter: 0.55
+        }))
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `edge_tts_episode_${Date.now()}.json`;
+      a.click();
     }
 
     // =========================================================================
@@ -1779,6 +2119,7 @@
       const total = getTotalDuration();
       if (state.currentTime >= total - 0.05) state.currentTime = 0;
       state.isPlaying = true;
+      lastSpokenSceneId = null;
       lastFrameTs = performance.now();
       document.getElementById('btn-play-toggle').textContent = '⏸ หยุดชั่วคราว';
       syncVideoPlaybackState(true);
@@ -1794,6 +2135,7 @@
       }
       document.getElementById('btn-play-toggle').textContent = '▶ เล่นคลิป';
       stopAudioPlayback();
+      stopThaiTts();
       pauseAllSceneVideos();
     }
 
@@ -1802,26 +2144,57 @@
         if (sc.mediaType === 'video' && sc.mediaEl) {
           try { sc.mediaEl.pause(); } catch (e) {}
         }
+        if (sc.voiceAudio) {
+          try { sc.voiceAudio.pause(); } catch (e) {}
+        }
       }
     }
 
-    function syncVideoPlaybackState(playing, activeIdxOverride = null) {
+    function syncVideoPlaybackState(playing, activeIdxOverride = null, isExportMode = false) {
       const info = getSceneAtTime(state.currentTime);
       const targetIdx = activeIdxOverride !== null ? activeIdxOverride : (info ? info.index : -1);
       state.scenes.forEach((sc, idx) => {
-        if (sc.mediaType !== 'video' || !sc.mediaEl) return;
-        const vid = sc.mediaEl;
-        if (playing && idx === targetIdx && info) {
-          const desired = (sc.trimStart || 0) + info.localTime;
-          if (Math.abs(vid.currentTime - desired) > 0.35) {
-            try { vid.currentTime = desired; } catch (e) {}
+        // Sync uploaded video clip
+        if (sc.mediaType === 'video' && sc.mediaEl) {
+          const vid = sc.mediaEl;
+          if (playing && idx === targetIdx && info) {
+            const desired = (sc.trimStart || 0) + info.localTime;
+            if (Math.abs(vid.currentTime - desired) > 0.35) {
+              try { vid.currentTime = desired; } catch (e) {}
+            }
+            vid.muted = !!sc.videoMuted;
+            if (vid.paused) vid.play().catch(() => {});
+          } else {
+            if (!vid.paused) vid.pause();
           }
-          vid.muted = !!sc.videoMuted;
-          if (vid.paused) vid.play().catch(() => {});
-        } else {
-          if (!vid.paused) vid.pause();
+        }
+
+        // Sync per-scene recorded mic voiceover (works in both Preview & Export!)
+        if (sc.voiceAudio) {
+          const va = sc.voiceAudio;
+          if (playing && idx === targetIdx && info) {
+            if (info.localTime < (va.duration || 999)) {
+              if (Math.abs(va.currentTime - info.localTime) > 0.35) {
+                try { va.currentTime = info.localTime; } catch (e) {}
+              }
+              if (va.paused) va.play().catch(() => {});
+            }
+          } else {
+            if (!va.paused) va.pause();
+          }
         }
       });
+
+      // Trigger Built-in Thai Web Speech TTS when entering a new scene during preview (if scene has no recorded mic voice)
+      if (playing && !isExportMode && state.ttsEnabled && info && info.scene) {
+        const sc = info.scene;
+        if (sc.id !== lastSpokenSceneId) {
+          lastSpokenSceneId = sc.id;
+          if (!sc.voiceAudio) {
+            speakSceneTts(sc);
+          }
+        }
+      }
     }
 
     function playbackLoop(now) {
@@ -1832,9 +2205,10 @@
       const total = getTotalDuration();
       if (state.currentTime >= total) {
         state.currentTime = 0;
+        lastSpokenSceneId = null;
         if (state.bgmAudio) state.bgmAudio.currentTime = 0;
       }
-      syncVideoPlaybackState(true);
+      syncVideoPlaybackState(true, null, false);
       renderFrameAt(ctx, canvas.width, canvas.height, state.currentTime, { showSafeZone: document.getElementById('toggle-safezone').checked });
       updateTimeHUD();
       rafId = requestAnimationFrame(playbackLoop);
@@ -2565,7 +2939,7 @@
       const total = getTotalDuration();
       state.currentTime = 0;
 
-      // Reset any scene videos to trimStart and connect their audio to export destination
+      // Reset any scene videos & recorded voiceovers and connect their audio to export destination
       for (const sc of state.scenes) {
         if (sc.mediaType === 'video' && sc.mediaEl) {
           const vid = sc.mediaEl;
@@ -2581,6 +2955,23 @@
               vid._gainNode.gain.value = sc.videoMuted ? 0 : 1;
               vid._gainNode.connect(audioDest);
               vid._gainNode.connect(ac.destination);
+            } catch (e) {}
+          }
+        }
+        if (sc.voiceAudio) {
+          const va = sc.voiceAudio;
+          try { va.currentTime = 0; } catch (e) {}
+          if (ac && audioDest) {
+            try {
+              if (!va._srcNode) {
+                va._srcNode = ac.createMediaElementSource(va);
+                va._gainNode = ac.createGain();
+                va._srcNode.connect(va._gainNode);
+              }
+              try { va._gainNode.disconnect(); } catch (e) {}
+              va._gainNode.gain.value = 1.0;
+              va._gainNode.connect(audioDest);
+              va._gainNode.connect(ac.destination);
             } catch (e) {}
           }
         }
@@ -2601,7 +2992,7 @@
           }
           const elapsed = (now - startTs) / 1000;
           state.currentTime = Math.min(elapsed, total);
-          syncVideoPlaybackState(true);
+          syncVideoPlaybackState(true, null, true);
 
           // Render clean frame (NO safe zone guide!)
           renderFrameAt(expCtx, outW, outH, state.currentTime, { showSafeZone: false });
@@ -2887,6 +3278,19 @@
         document.getElementById('ed-video-muted').checked = !!sc.videoMuted;
       } else {
         trimBox.classList.add('hidden');
+      }
+
+      const vStatus = document.getElementById('scene-voice-status');
+      const vClear = document.getElementById('btn-clear-scene-voice');
+      if (vStatus && vClear) {
+        if (sc.voiceAudio) {
+          vStatus.textContent = '✓ มีเสียงพากย์ที่อัดไว้สำหรับฉากนี้แล้ว (จะผสมลง MP4 อัตโนมัติ)';
+          vStatus.classList.remove('hidden');
+          vClear.classList.remove('hidden');
+        } else {
+          vStatus.classList.add('hidden');
+          vClear.classList.add('hidden');
+        }
       }
     }
 
