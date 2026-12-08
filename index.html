@@ -57,9 +57,21 @@
             9:16
           </div>
           <div class="min-w-0">
-            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">TikTok Shop Clip Studio</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">ประกอบคลิปสั้นปักตะกร้า • Safe Zone • ตรวจกฎ TikTok Shop</p>
+            <h1 class="text-sm sm:text-base font-bold leading-tight truncate">TikTok Clip Studio</h1>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">โหมดปักตะกร้า TikTok Shop • โหมดเรื่องหลอน 60 วิ AI</p>
           </div>
+        </div>
+
+        <!-- Studio Mode Switcher -->
+        <div class="flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
+          <button id="mode-btn-shop" type="button" onclick="switchStudioMode('shop')"
+            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">
+            🛒 ปักตะกร้า
+          </button>
+          <button id="mode-btn-horror" type="button" onclick="switchStudioMode('horror')"
+            class="px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer transition">
+            👻 เรื่องหลอน 60 วิ
+          </button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -105,7 +117,7 @@
       <section id="panel-scenes" class="mob-panel hidden lg:flex flex-col gap-3 lg:col-span-3">
         <!-- Quick Media Dropzone -->
         <div id="dropzone" class="bg-[var(--card)] border border-dashed border-[var(--border)] rounded-xl p-3.5 text-center transition">
-          <div class="text-xs font-semibold mb-1">เพิ่มรูปสินค้า หรือ คลิปวิดีโอ</div>
+          <div class="text-xs font-semibold mb-1">เพิ่มรูปสินค้า / ภาพ AI หรือ คลิปวิดีโอ</div>
           <p class="text-xs text-[var(--muted-foreground)] mb-2.5">ลากไฟล์มาวาง หรือกดเลือก (JPG, PNG, MP4, WebM)</p>
           <div class="flex flex-wrap justify-center gap-2">
             <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90 transition">
@@ -126,30 +138,52 @@
               <h2 class="text-xs font-bold uppercase tracking-wide">ลำดับฉาก (Storyboard)</h2>
               <p class="text-xs text-[var(--muted-foreground)]"><span id="scene-count">0</span> ฉาก • รวม <span id="total-duration-text" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0.0</span> วิ</p>
             </div>
-            <button type="button" onclick="loadTemplatePreset('dog_treats')"
-              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="รีเซ็ตตัวอย่าง 4 ฉากขายดี">
-              รีเซ็ตตัวอย่าง
+            <button type="button" onclick="loadTemplatePreset('horror_ep01')"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="โหลดตอนที่ 1 เรื่องหลอน 60 วิ พร้อมภาพจริง">
+              👻 โหลด EP.01
             </button>
           </div>
 
-          <div id="scene-list" class="flex flex-col gap-2 max-h-[520px] overflow-y-auto thin-scroll pr-0.5"></div>
+          <div id="scene-list" class="flex flex-col gap-2 max-h-[420px] overflow-y-auto thin-scroll pr-0.5"></div>
+        </div>
+
+        <!-- Script-to-Scenes Quick Importer -->
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-bold uppercase tracking-wide">✍️ วางสคริปต์ ➔ แบ่งฉากอัตโนมัติ</h2>
+          </div>
+          <textarea id="quick-script-input" rows="3" placeholder="วางบทเล่าเรื่องที่นี่ (เว้นบรรทัดว่าง 1 บรรทัดเพื่อแยกฉาก)&#10;&#10;ฉาก 1: ประโยคเปิดเรื่อง...&#10;&#10;ฉาก 2: เหตุการณ์ต่อมา..."
+            class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
+          <div class="flex gap-1.5">
+            <button type="button" onclick="importScriptToScenes('horror')"
+              class="flex-1 px-2.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+              สร้างฉากเรื่องหลอน
+            </button>
+            <button type="button" onclick="importScriptToScenes('shop')"
+              class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
+              สร้างฉากขายของ
+            </button>
+          </div>
         </div>
 
         <!-- Quick Niche Templates -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปขายดี (1 คลิก)</h2>
-          <p class="text-xs text-[var(--muted-foreground)]">สร้างโครงสร้าง Hook ➔ รีวิว ➔ พิสูจน์ ➔ ปักตะกร้า (ปลอดคำต้องห้าม)</p>
+          <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปพร้อมใช้ (1 คลิก)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
+            <button type="button" onclick="switchStudioMode('horror')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer">
+              <div class="text-xs font-semibold">👻 EP.01 เสียงเคาะประตูตี 3 (58 วิ • ภาพจริง 6 ฉาก!)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ฟิล์มมืด 35mm + ฟ้าผ่า + เสียงหลอน/หัวใจเต้นพร้อมเรนเดอร์</div>
+            </button>
             <button type="button" onclick="loadTemplatePreset('dog_treats')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ)</div>
+              <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">Hook น้องหมาชอบมาก ➔ เทสจริง ➔ ตะกร้าเหลือง</div>
             </button>
             <button type="button" onclick="loadTemplatePreset('home_gadget')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">🏠 ของใช้แก้ปัญหาในบ้าน (16 วิ)</div>
+              <div class="text-xs font-semibold">🏠 ของใช้แก้ปัญหาในบ้าน (16 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ขยี้ปัญหา ➔ ใช้จริงเปรียบเทียบ ➔ กดตะกร้า</div>
             </button>
             <button type="button" onclick="loadTemplatePreset('food_snack')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">🍪 ขนม/อาหารแพ็กสดใหม่ (14 วิ)</div>
+              <div class="text-xs font-semibold">🍪 ขนม/อาหารแพ็กสดใหม่ (14 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ซูมเนื้อกรอบน่ากิน ➔ แพ็กใหม่ทุกวัน ➔ ตะกร้า</div>
             </button>
           </div>
@@ -286,11 +320,14 @@
                 <option value="DEMO">✨ DEMO (รีวิว/ใช้จริง)</option>
                 <option value="PROOF">✅ PROOF (จุดเด่น/ผลลัพธ์)</option>
                 <option value="CTA">🛒 CTA (ปิดการขายปักตะกร้า)</option>
+                <option value="SETUP">🕯️ SETUP (ปูเรื่องหลอน)</option>
+                <option value="TWIST">😱 TWIST (จุดหักมุมพีค)</option>
+                <option value="OUTRO">🌙 OUTRO (ปิดคลิปชวนคอมเมนต์)</option>
               </select>
             </label>
             <label class="text-xs space-y-1">
               <span class="text-[var(--muted-foreground)]">ความยาวฉาก: <strong id="ed-dur-val" class="font-mono">3.5 วิ</strong></span>
-              <input id="ed-duration" type="range" min="1.5" max="12" step="0.5" value="3.5" oninput="updateActiveScene('duration', parseFloat(this.value))" class="w-full mt-1.5" />
+              <input id="ed-duration" type="range" min="1.5" max="16" step="0.5" value="3.5" oninput="updateActiveScene('duration', parseFloat(this.value))" class="w-full mt-1.5" />
             </label>
           </div>
 
@@ -329,6 +366,8 @@
                 <option value="white_outline">⬜ ตัวขาวขอบดำ (คลีน)</option>
                 <option value="glass_dark">⬛ แถบกระจกดำ (พรีเมียม)</option>
                 <option value="lime_pop">🟩 ป้ายเขียวมิ้นต์-ดำ (สดใส)</option>
+                <option value="horror_cinema">👻 ซับหนังผีโรงภาพยนตร์ (ขาวเงาเข้ม)</option>
+                <option value="horror_blood">🩸 พาดหัวหลอน (ขาวขอบแดงเลือดหมู)</option>
               </select>
             </label>
             <label class="text-xs space-y-1">
@@ -367,12 +406,14 @@
               </select>
             </label>
             <label class="text-xs space-y-1">
-              <span class="text-[var(--muted-foreground)]">โทนสี &amp; ทรานซิชัน</span>
+              <span class="text-[var(--muted-foreground)]">โทนสี &amp; บรรยากาศ</span>
               <select id="ed-filter" onchange="updateActiveScene('filter', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
                 <option value="none">สีต้นฉบับ</option>
                 <option value="vibrant">สีสดใส (สินค้าเด่น)</option>
                 <option value="warm">โทนอุ่นละมุน (อาหาร/ขนม)</option>
                 <option value="crisp">คมชัดคอนทราสต์สูง</option>
+                <option value="horror_film">🎞️ ฟิล์มมืดหลอน 35mm + เกรน</option>
+                <option value="horror_thunder">⚡ ฟิล์มมืดหลอน + แฟลชฟ้าผ่า</option>
               </select>
             </label>
           </div>
@@ -392,7 +433,7 @@
         <div id="rtab-cta" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-3">
           <div class="pb-2 border-b border-[var(--border)]">
             <h2 class="text-xs font-bold">ป้ายชี้ตะกร้าเหลือง (Basket CTA Overlay)</h2>
-            <p class="text-xs text-[var(--muted-foreground)]">วางในตำแหน่งปลอดภัยเหนือปุ่มตะกร้าซ้ายล่างของ TikTok</p>
+            <p class="text-xs text-[var(--muted-foreground)]">วางในตำแหน่งปลอดภัยเหนือปุ่มตะกร้าซ้ายล่างของ TikTok (ปิดได้ในโหมดเรื่องเล่า)</p>
           </div>
 
           <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
@@ -434,7 +475,7 @@
 
           <div class="pt-2 border-t border-[var(--border)] space-y-2">
             <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer">
-              <span>แสดงป้ายเครดิต/จุดขายมุมบนซ้าย</span>
+              <span>แสดงป้ายเครดิต/ชื่อซีรีส์มุมบนซ้าย</span>
               <input id="badge-enabled" type="checkbox" checked onchange="updateGlobal('topBadgeEnabled', this.checked)" />
             </label>
             <input id="badge-text" type="text" value="รีวิวจากของจริง • ส่งไวจากไทย" oninput="updateGlobal('topBadgeText', this.value)"
@@ -452,25 +493,29 @@
         <div id="rtab-audio" class="hidden space-y-3">
           <!-- Audio Controls -->
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3.5 space-y-2.5">
-            <h2 class="text-xs font-bold">🎵 เพลงประกอบ / เสียงพากย์</h2>
+            <h2 class="text-xs font-bold">🎵 เพลงประกอบ / เสียงพากย์ / บรรยากาศหลอน</h2>
             <div class="flex flex-wrap gap-2">
               <label class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-medium cursor-pointer hover:opacity-90">
-                + อัปโหลดเพลง/เสียงพากย์ (MP3/WAV)
+                + อัปโหลดเสียงพากย์/เพลง (MP3/WAV)
                 <input id="input-audio-file" type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)" />
               </label>
               <button id="btn-clear-audio" type="button" onclick="clearAudioTrack()" class="hidden px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs cursor-pointer">
                 ลบไฟล์เสียง
               </button>
             </div>
-            <div id="audio-file-name" class="text-xs text-[var(--muted-foreground)]">ยังไม่ได้เลือกไฟล์เสียง (ใช้บีตสังเคราะห์หรือเสียงจากคลิปได้)</div>
+            <div id="audio-file-name" class="text-xs text-[var(--muted-foreground)]">ยังไม่ได้เลือกไฟล์เสียง (สามารถใช้เสียงสังเคราะห์ไม่ติดลิขสิทธิ์ด้านล่างได้)</div>
 
-            <label class="flex items-center justify-between gap-2 text-xs font-medium cursor-pointer p-2 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-              <span>เปิดบีตจังหวะขายของอัตโนมัติ (ไม่มีลิขสิทธิ์)</span>
-              <input id="toggle-synth-beat" type="checkbox" checked onchange="updateGlobal('synthBeatEnabled', this.checked)" />
+            <label class="text-xs space-y-1 block">
+              <span class="text-[var(--muted-foreground)]">โหมดเสียงสังเคราะห์อัตโนมัติ (ไม่มีลิขสิทธิ์ 100%)</span>
+              <select id="synth-sound-mode" onchange="updateGlobal('synthMode', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
+                <option value="upbeat">🎶 บีตสนุกขายของ (TikTok Shop)</option>
+                <option value="horror_drone">👻 บรรยากาศหลอน + เสียงหัวใจเต้นตุบๆ (Horror 60s)</option>
+                <option value="off">🔇 ปิดเสียงสังเคราะห์</option>
+              </select>
             </label>
 
             <label class="text-xs space-y-1 block">
-              <span class="text-[var(--muted-foreground)]">ระดับเสียงเพลง/บีต: <strong id="audio-vol-val" class="font-mono">60%</strong></span>
+              <span class="text-[var(--muted-foreground)]">ระดับเสียงเพลง/บรรยากาศ: <strong id="audio-vol-val" class="font-mono">60%</strong></span>
               <input id="audio-volume" type="range" min="0" max="1" step="0.05" value="0.6" oninput="updateGlobal('audioVolume', parseFloat(this.value))" class="w-full" />
             </label>
           </div>
@@ -507,6 +552,7 @@
     // STATE & DATA MODEL
     // =========================================================================
     const state = {
+      studioMode: 'shop',
       scenes: [],
       activeSceneId: null,
       currentTime: 0,
@@ -519,7 +565,7 @@
       topBadgeEnabled: true,
       topBadgeText: 'รีวิวจากของจริง • ส่งไวจากไทย',
       progressBarEnabled: true,
-      synthBeatEnabled: true,
+      synthMode: 'upbeat',
       audioVolume: 0.6,
       bgmAudio: null,
       bgmFileName: '',
@@ -533,16 +579,90 @@
     let exportBlobUrl = null;
     let audioCtx = null;
     let synthBeatTimer = null;
+    let horrorActiveNodes = [];
     let previewMasterGain = null;
 
     const canvas = document.getElementById('preview-canvas');
     const ctx = canvas.getContext('2d');
 
     // =========================================================================
-    // PRESET TEMPLATES (100% TikTok Shop Safe — No Price, High Conversion)
+    // PRESET TEMPLATES (TikTok Shop + Horror 60s AI Storytelling)
     // =========================================================================
     const PRESETS = {
+      horror_ep01: {
+        mode: 'horror',
+        ctaEnabled: false,
+        synthMode: 'horror_drone',
+        topBadgeText: 'หลอน 60 วิ • EP.01 ตำนานตี 3',
+        ctaText: 'กดติดตามไว้ฟังตำนานตอนต่อไป 🕯️',
+        caption: 'เคยได้ยินเสียงเคาะประตูตอนดึกโดยไม่มีคนอยู่ไหมครับ? 🚪🕯️ คืนนี้ลองเช็กประตูให้ดีนะ… อยากให้เล่าตำนานจังหวัดไหน คอมเมนต์ทิ้งไว้ได้เลย!\n\n#เรื่องหลอน60วิ #เรื่องลี้ลับ #ตำนานไทย #เรื่องเล่าก่อนนอน #หลอน',
+        scenes: [
+          {
+            role: 'HOOK', duration: 6.0,
+            imageUrl: './assets/ep01/scene_01_door.jpg',
+            mediaName: 'EP01_01_ประตูไม้ตี3.jpg',
+            text: 'คนโบราณเตือนไว้…\nถ้าตี 3 มีเสียงเคาะประตู 3 ครั้ง',
+            subtext: 'ห้ามขานรับ และห้ามเปิดเด็ดขาด!',
+            textStyle: 'horror_blood', textPos: 'top', fontSize: 44,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_thunder', transition: 'fade',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#ef4444', emoji: '🚪', label: 'SCENE 1: ประตูไม้เก่าตี 3' }
+          },
+          {
+            role: 'SETUP', duration: 11.0,
+            imageUrl: './assets/ep01/scene_02_alley.jpg',
+            mediaName: 'EP01_02_ซอยไม้หลังฝนตก.jpg',
+            text: 'ซอยไม้เก่าชานเมือง คืนวันโกน\nฝนเพิ่งหยุดตกจนเงียบสงัด',
+            subtext: 'ชายคนหนึ่งพักอยู่บ้านเช่าเพียงลำพัง',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'pan_right', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#18181b', bg2: '#09090b', accent: '#f59e0b', emoji: '🌧️', label: 'SCENE 2: ซอยไม้หลังฝนตก' }
+          },
+          {
+            role: 'SETUP', duration: 11.0,
+            imageUrl: './assets/ep01/scene_03_clock.jpg',
+            mediaName: 'EP01_03_นาฬิกาตี3.jpg',
+            text: '03:00 น. เป๊ะ… ก๊อก… ก๊อก… ก๊อก…\nพร้อมเสียงเรียกชื่อเขาเบาๆ',
+            subtext: 'น้ำเสียงคุ้นเคย… เหมือนคนรู้จักที่หน้าห้อง',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'zoom_in', fitMode: 'cover', filter: 'horror_thunder', transition: 'fade',
+            demoTheme: { bg1: '#0f172a', bg2: '#020617', accent: '#38bdf8', emoji: '🕒', label: 'SCENE 3: นาฬิกาตี 3 เป๊ะ' }
+          },
+          {
+            role: 'PROOF', duration: 12.0,
+            imageUrl: './assets/ep01/scene_04_porch.jpg',
+            mediaName: 'EP01_04_รอยเท้าหน้าประตู.jpg',
+            text: 'หน้าประตูว่างเปล่า ไม่มีใครเลย\nแต่พื้นไม้กลับมีรอยเท้าเปียกโคลน',
+            subtext: 'เดินมาหยุดนิ่งอยู่ตรงหน้าประตูห้อง',
+            textStyle: 'horror_cinema', textPos: 'top', fontSize: 40,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#1c1917', bg2: '#09090b', accent: '#f59e0b', emoji: '👣', label: 'SCENE 4: รอยเท้าเปียกหน้าประตู' }
+          },
+          {
+            role: 'TWIST', duration: 11.0,
+            imageUrl: './assets/ep01/scene_05_room.jpg',
+            mediaName: 'EP01_05_หักมุมรอยเท้าในห้อง.jpg',
+            text: 'เขาก้มมองในห้อง… รอยเท้าเปียกนั้น\nไม่ได้หันหน้าเข้ามาในห้อง',
+            subtext: 'แต่มันเดิน "ออกจากในห้อง" ไปที่ประตู!',
+            textStyle: 'horror_blood', textPos: 'center', fontSize: 42,
+            motion: 'punch', fitMode: 'cover', filter: 'horror_thunder', transition: 'flash',
+            demoTheme: { bg1: '#271216', bg2: '#09090b', accent: '#ef4444', emoji: '😱', label: 'SCENE 5: หักมุมรอยเท้าในห้อง' }
+          },
+          {
+            role: 'OUTRO', duration: 7.0,
+            imageUrl: './assets/ep01/scene_06_house.jpg',
+            mediaName: 'EP01_06_เรือนไม้กลางหมอก.jpg',
+            text: 'ถ้าคืนนี้ตี 3 มีเสียงเรียกชื่อคุณ…\nแน่ใจไหมว่ามันอยู่ข้างนอก?',
+            subtext: 'คอมเมนต์จังหวัดคุณไว้ เดี๋ยวเล่าตำนานแถวบ้านให้ฟัง',
+            textStyle: 'horror_cinema', textPos: 'lower', fontSize: 40,
+            motion: 'zoom_out', fitMode: 'cover', filter: 'horror_film', transition: 'fade',
+            demoTheme: { bg1: '#09090b', bg2: '#020617', accent: '#94a3b8', emoji: '🏚️', label: 'SCENE 6: บ้านไม้กลางหมอก' }
+          }
+        ]
+      },
       dog_treats: {
+        mode: 'shop',
+        ctaEnabled: true,
+        synthMode: 'upbeat',
         topBadgeText: 'รีวิวจากน้องหมาจริง • ส่งไวจากไทย',
         ctaText: 'พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇',
         caption: 'บ้านไหนน้องหมาเบื่ออาหาร กินยาก ลองตัวนี้เลยครับ! แกะซองปุ๊บวิ่งมารอปั๊บ เนื้อแท้กลิ่นหอม แพ็กสดใหม่ทุกวัน กดดูรายละเอียดและโปรในตะกร้าเหลืองซ้ายล่างได้เลยครับ 🐶🛒\n\n#ขนมหมา #ของใช้สัตว์เลี้ยง #รีวิวของดี #ป้ายยาTikTok #TikTokShopไทย',
@@ -701,8 +821,26 @@
     function init() {
       detectCodecSupport();
       setupDropzone();
-      loadTemplatePreset('dog_treats');
+      const params = new URLSearchParams(window.location.search);
+      const initialMode = params.get('mode') === 'shop' ? 'shop' : 'horror';
+      switchStudioMode(initialMode);
       window.addEventListener('themechange', () => renderCurrentFrame());
+    }
+
+    function switchStudioMode(mode) {
+      state.studioMode = mode === 'horror' ? 'horror' : 'shop';
+      const btnShop = document.getElementById('mode-btn-shop');
+      const btnHorror = document.getElementById('mode-btn-horror');
+      if (btnShop && btnHorror) {
+        const isHorror = state.studioMode === 'horror';
+        btnShop.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${!isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+        btnHorror.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      }
+      if (state.studioMode === 'horror') {
+        loadTemplatePreset('horror_ep01');
+      } else {
+        loadTemplatePreset('dog_treats');
+      }
     }
 
     function detectCodecSupport() {
@@ -737,17 +875,29 @@
       return 'sc_' + Math.random().toString(36).slice(2, 9);
     }
 
-    function loadTemplatePreset(key) {
+    async function loadTemplatePreset(key) {
       stopPlayback();
       const preset = PRESETS[key] || PRESETS.dog_treats;
+      state.studioMode = preset.mode || 'shop';
+      state.ctaEnabled = preset.ctaEnabled !== undefined ? preset.ctaEnabled : true;
+      state.synthMode = preset.synthMode || (state.studioMode === 'horror' ? 'horror_drone' : 'upbeat');
       state.topBadgeText = preset.topBadgeText;
       state.ctaText = preset.ctaText;
       state.caption = preset.caption;
+
+      const btnShop = document.getElementById('mode-btn-shop');
+      const btnHorror = document.getElementById('mode-btn-horror');
+      if (btnShop && btnHorror) {
+        const isHorror = state.studioMode === 'horror';
+        btnShop.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${!isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+        btnHorror.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${isHorror ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
+      }
+
       state.scenes = preset.scenes.map(s => ({
         id: uid(),
         mediaType: 'demo',
         mediaEl: null,
-        mediaName: 'ภาพตัวอย่าง (กดเปลี่ยนได้)',
+        mediaName: s.mediaName || 'ภาพตัวอย่าง (กดเปลี่ยนได้)',
         trimStart: 0,
         videoDuration: 0,
         videoMuted: false,
@@ -757,10 +907,78 @@
       state.currentTime = 0;
 
       // Sync global UI controls
+      document.getElementById('cta-enabled').checked = state.ctaEnabled;
       document.getElementById('cta-text').value = state.ctaText;
       document.getElementById('badge-text').value = state.topBadgeText;
       document.getElementById('post-caption').value = state.caption;
+      const synthSel = document.getElementById('synth-sound-mode');
+      if (synthSel) synthSel.value = state.synthMode;
 
+      refreshUI();
+      renderCurrentFrame();
+
+      // Asynchronously load preset images if defined (e.g., Horror EP01 real AI scenes)
+      const loadJobs = state.scenes.map(async sc => {
+        if (!sc.imageUrl) return;
+        try {
+          const img = await loadImageElement(sc.imageUrl);
+          sc.mediaType = 'image';
+          sc.mediaEl = img;
+        } catch (err) {
+          console.warn('Could not load preset image:', sc.imageUrl, err);
+        }
+      });
+      await Promise.all(loadJobs);
+      refreshUI();
+      renderCurrentFrame();
+    }
+
+    function importScriptToScenes(mode) {
+      const box = document.getElementById('quick-script-input');
+      const raw = (box?.value || '').trim();
+      if (!raw) {
+        alert('กรุณาวางข้อความสคริปต์ก่อนครับ (เว้น 1 บรรทัดว่างเพื่อแยกแต่ละฉาก)');
+        return;
+      }
+      stopPlayback();
+      const blocks = raw.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+      const finalBlocks = blocks.length > 1 ? blocks : raw.split('\n').map(b => b.trim()).filter(Boolean);
+      const isHorror = mode === 'horror';
+      const motions = ['zoom_in', 'pan_right', 'zoom_out', 'punch'];
+
+      state.studioMode = isHorror ? 'horror' : 'shop';
+      state.ctaEnabled = !isHorror;
+      state.synthMode = isHorror ? 'horror_drone' : 'upbeat';
+      document.getElementById('cta-enabled').checked = state.ctaEnabled;
+      const synthSel = document.getElementById('synth-sound-mode');
+      if (synthSel) synthSel.value = state.synthMode;
+
+      state.scenes = finalBlocks.map((txt, idx) => {
+        const isFirst = idx === 0;
+        const isLast = idx === finalBlocks.length - 1;
+        const estDur = Math.min(14, Math.max(3.5, Math.round((txt.length / 10) * 2) / 2));
+        const role = isHorror
+          ? (isFirst ? 'HOOK' : isLast ? 'OUTRO' : idx === finalBlocks.length - 2 ? 'TWIST' : 'SETUP')
+          : (isFirst ? 'HOOK' : isLast ? 'CTA' : 'DEMO');
+        return createDefaultScene({
+          role,
+          duration: estDur,
+          text: txt,
+          subtext: '',
+          textStyle: isHorror ? (isFirst || role === 'TWIST' ? 'horror_blood' : 'horror_cinema') : (isFirst ? 'yellow_black' : 'white_outline'),
+          textPos: isHorror ? (isFirst ? 'top' : 'lower') : (isFirst ? 'top' : 'lower'),
+          fontSize: isHorror ? 40 : 44,
+          motion: motions[idx % motions.length],
+          filter: isHorror ? (isFirst || role === 'TWIST' ? 'horror_thunder' : 'horror_film') : 'vibrant',
+          transition: isHorror ? (role === 'TWIST' ? 'flash' : 'fade') : 'cut',
+          demoTheme: isHorror
+            ? { bg1: '#18181b', bg2: '#09090b', accent: '#ef4444', emoji: '🕯️', label: `ฉากที่ ${idx + 1}\nอัปโหลดภาพหลอน AI ที่นี่` }
+            : { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🛍️', label: `ฉากที่ ${idx + 1}\nอัปโหลดรูป/คลิปสินค้าที่นี่` }
+        });
+      });
+
+      state.activeSceneId = state.scenes[0]?.id || null;
+      state.currentTime = 0;
       refreshUI();
       renderCurrentFrame();
     }
@@ -873,6 +1091,7 @@
     function loadImageElement(url) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        img.crossOrigin = 'anonymous';
         img.onload = () => resolve(img);
         img.onerror = reject;
         img.src = url;
@@ -1044,15 +1263,12 @@
       if (!file) return;
       const url = URL.createObjectURL(file);
       const audio = new Audio(url);
-      audio.loop = true;
+      audio.loop = false;
       audio.crossOrigin = 'anonymous';
       state.bgmAudio = audio;
       state.bgmFileName = file.name;
-      document.getElementById('audio-file-name').textContent = `ไฟล์เสียง: ${file.name}`;
+      document.getElementById('audio-file-name').textContent = `ไฟล์เสียง: ${file.name} (ผสมร่วมกับเสียงสังเคราะห์ได้)`;
       document.getElementById('btn-clear-audio').classList.remove('hidden');
-      // Disable synth beat automatically when user uploads real track
-      state.synthBeatEnabled = false;
-      document.getElementById('toggle-synth-beat').checked = false;
     }
 
     function clearAudioTrack() {
@@ -1061,7 +1277,7 @@
         state.bgmAudio = null;
       }
       state.bgmFileName = '';
-      document.getElementById('audio-file-name').textContent = 'ยังไม่ได้เลือกไฟล์เสียง (ใช้บีตสังเคราะห์หรือเสียงจากคลิปได้)';
+      document.getElementById('audio-file-name').textContent = 'ยังไม่ได้เลือกไฟล์เสียง (สามารถใช้เสียงสังเคราะห์ไม่ติดลิขสิทธิ์ด้านล่างได้)';
       document.getElementById('btn-clear-audio').classList.add('hidden');
     }
 
@@ -1126,6 +1342,76 @@
       }
     }
 
+    function playHorrorPulseStep(ac, destNode, stepIdx) {
+      const now = ac.currentTime;
+      const vol = state.audioVolume * 0.45;
+      if (vol <= 0.001) return;
+
+      // Lub-dub heartbeat every 2 beats (step 0 = lub, step 1 = dub)
+      const beatPhase = stepIdx % 6;
+      if (beatPhase === 0 || beatPhase === 1) {
+        const isLub = beatPhase === 0;
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(isLub ? 78 : 64, now);
+        osc.frequency.exponentialRampToValueAtTime(32, now + 0.16);
+        gain.gain.setValueAtTime(isLub ? vol * 0.85 : vol * 0.55, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.19);
+        osc.connect(gain);
+        gain.connect(destNode);
+        osc.start(now);
+        osc.stop(now + 0.21);
+      }
+
+      // Subtle eerie dissonant high chime every 18 steps
+      if (stepIdx % 18 === 9) {
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(740, now);
+        osc.frequency.linearRampToValueAtTime(698.46, now + 1.4);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(vol * 0.14, now + 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.6);
+        osc.connect(gain);
+        gain.connect(destNode);
+        osc.start(now);
+        osc.stop(now + 1.65);
+      }
+    }
+
+    function startHorrorDroneLayer(ac, destNode) {
+      const vol = state.audioVolume * 0.22;
+      if (vol <= 0.001) return;
+
+      const master = ac.createGain();
+      master.gain.setValueAtTime(0.001, ac.currentTime);
+      master.gain.linearRampToValueAtTime(vol, ac.currentTime + 0.8);
+
+      const filter = ac.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 210;
+
+      const osc1 = ac.createOscillator();
+      osc1.type = 'sawtooth';
+      osc1.frequency.value = 55; // Deep A1 drone
+
+      const osc2 = ac.createOscillator();
+      osc2.type = 'triangle';
+      osc2.frequency.value = 58.27; // Dissonant minor 2nd beating tension
+
+      osc1.connect(filter);
+      osc2.connect(filter);
+      filter.connect(master);
+      master.connect(destNode);
+      if (destNode !== ac.destination) master.connect(ac.destination);
+
+      osc1.start();
+      osc2.start();
+      horrorActiveNodes.push(osc1, osc2, filter, master);
+    }
+
     function startAudioPlayback(destNode = null) {
       stopAudioPlayback();
       const ac = ensureAudioContext();
@@ -1150,7 +1436,9 @@
           state.bgmAudio.volume = state.audioVolume;
           state.bgmAudio.play().catch(() => {});
         }
-      } else if (state.synthBeatEnabled) {
+      }
+
+      if (state.synthMode === 'upbeat') {
         let step = 0;
         const playStep = () => {
           playSynthBeatStep(ac, target, step);
@@ -1158,7 +1446,17 @@
           step++;
         };
         playStep();
-        synthBeatTimer = setInterval(playStep, 125); // 120 BPM 16th-ish upbeat groove
+        synthBeatTimer = setInterval(playStep, 125);
+      } else if (state.synthMode === 'horror_drone') {
+        startHorrorDroneLayer(ac, target);
+        let step = 0;
+        const playStep = () => {
+          playHorrorPulseStep(ac, target, step);
+          if (destNode) playHorrorPulseStep(ac, ac.destination, step);
+          step++;
+        };
+        playStep();
+        synthBeatTimer = setInterval(playStep, 220);
       }
     }
 
@@ -1167,6 +1465,11 @@
         clearInterval(synthBeatTimer);
         synthBeatTimer = null;
       }
+      horrorActiveNodes.forEach(node => {
+        try { if (node.stop) node.stop(); } catch (e) {}
+        try { node.disconnect(); } catch (e) {}
+      });
+      horrorActiveNodes = [];
       if (state.bgmAudio) {
         state.bgmAudio.pause();
       }
@@ -1428,29 +1731,34 @@
         }
       }
 
+      // Horror 35mm Dark Atmosphere Overlay (deep vignette, film grain, optional lightning flicker)
+      if (scene.filter === 'horror_film' || scene.filter === 'horror_thunder') {
+        drawHorrorAtmosphere(c, W, H, scale, timeSec, scene.filter === 'horror_thunder');
+      }
+
       // Subtle vignette for text legibility
       const topGrad = c.createLinearGradient(0, 0, 0, H * 0.28);
-      topGrad.addColorStop(0, 'rgba(0,0,0,0.52)');
+      topGrad.addColorStop(0, 'rgba(0,0,0,0.58)');
       topGrad.addColorStop(1, 'rgba(0,0,0,0)');
       c.fillStyle = topGrad;
       c.fillRect(0, 0, W, H * 0.28);
 
-      const botGrad = c.createLinearGradient(0, H * 0.62, 0, H);
+      const botGrad = c.createLinearGradient(0, H * 0.60, 0, H);
       botGrad.addColorStop(0, 'rgba(0,0,0,0)');
-      botGrad.addColorStop(1, 'rgba(0,0,0,0.68)');
+      botGrad.addColorStop(1, 'rgba(0,0,0,0.74)');
       c.fillStyle = botGrad;
-      c.fillRect(0, H * 0.62, W, H * 0.38);
+      c.fillRect(0, H * 0.60, W, H * 0.40);
 
       // Top Progress Bar
       if (state.progressBarEnabled) {
         const barH = Math.round(7 * scale);
         c.fillStyle = 'rgba(255,255,255,0.22)';
         c.fillRect(0, 0, W, barH);
-        c.fillStyle = '#facc15';
+        c.fillStyle = state.studioMode === 'horror' ? '#dc2626' : '#facc15';
         c.fillRect(0, 0, W * Math.min(1, timeSec / total), barH);
       }
 
-      // Top-Left Trust Badge (positioned below TikTok top bar safe zone)
+      // Top-Left Trust / Series Badge (positioned below TikTok top bar safe zone)
       if (state.topBadgeEnabled && state.topBadgeText.trim()) {
         drawTopBadge(c, W, H, scale, state.topBadgeText.trim());
       }
@@ -1478,11 +1786,52 @@
       c.restore();
     }
 
+    function drawHorrorAtmosphere(c, W, H, scale, timeSec, withThunder) {
+      c.save();
+      // Deep radial cinematic vignette
+      const vig = c.createRadialGradient(W / 2, H * 0.48, W * 0.22, W / 2, H * 0.5, H * 0.62);
+      vig.addColorStop(0, 'rgba(0,0,0,0)');
+      vig.addColorStop(0.7, 'rgba(0,0,0,0.28)');
+      vig.addColorStop(1, 'rgba(0,0,0,0.78)');
+      c.fillStyle = vig;
+      c.fillRect(0, 0, W, H);
+
+      // Subtle animated 35mm film grain & dust lines
+      const seed = Math.floor(timeSec * 18);
+      c.fillStyle = 'rgba(255,255,255,0.06)';
+      for (let i = 0; i < 36; i++) {
+        const px = ((seed * 9301 + i * 49297) % 1000) / 1000 * W;
+        const py = ((seed * 2333 + i * 19193) % 1000) / 1000 * H;
+        const sz = (1 + (i % 2)) * scale;
+        c.fillRect(px, py, sz, sz);
+      }
+      if (seed % 7 === 0) {
+        const sx = ((seed * 1777) % 1000) / 1000 * W;
+        c.fillStyle = 'rgba(255,255,255,0.08)';
+        c.fillRect(sx, 0, 1.2 * scale, H);
+      }
+
+      // Periodic thunder lightning double-flash
+      if (withThunder) {
+        const cycle = timeSec % 4.6;
+        let flash = 0;
+        if (cycle > 1.2 && cycle < 1.32) flash = 0.36;
+        else if (cycle > 1.38 && cycle < 1.48) flash = 0.22;
+        if (flash > 0) {
+          c.fillStyle = `rgba(215, 232, 255, ${flash})`;
+          c.fillRect(0, 0, W, H);
+        }
+      }
+      c.restore();
+    }
+
     function getCanvasFilterString(filterKey) {
       switch (filterKey) {
         case 'vibrant': return 'saturate(1.24) contrast(1.08) brightness(1.03)';
         case 'warm': return 'saturate(1.18) sepia(0.14) brightness(1.04)';
         case 'crisp': return 'contrast(1.18) saturate(1.08)';
+        case 'horror_film': return 'contrast(1.22) saturate(0.72) brightness(0.86)';
+        case 'horror_thunder': return 'contrast(1.28) saturate(0.66) brightness(0.84)';
         default: return 'none';
       }
     }
@@ -1672,8 +2021,12 @@
       // Keep inside safe horizontal center slightly shifted left of right icon column
       const centerX = W * 0.47;
 
+      const isHorrorText = scene.textStyle === 'horror_cinema' || scene.textStyle === 'horror_blood';
+      if (isHorrorText) {
+        c.globalAlpha = Math.min(1, localTime / 0.55);
+      }
       c.translate(centerX, centerY);
-      c.scale(popScale, popScale);
+      c.scale(isHorrorText ? 1 : popScale, isHorrorText ? 1 : popScale);
       c.textAlign = 'center';
       c.textBaseline = 'middle';
 
@@ -1682,7 +2035,9 @@
         red_white: { bg: '#ef4444', fg: '#ffffff', stroke: null },
         white_outline: { bg: null, fg: '#ffffff', stroke: '#09090b' },
         glass_dark: { bg: 'rgba(9, 9, 11, 0.78)', fg: '#ffffff', stroke: null },
-        lime_pop: { bg: '#34d399', fg: '#022c22', stroke: null }
+        lime_pop: { bg: '#34d399', fg: '#022c22', stroke: null },
+        horror_cinema: { bg: 'rgba(5, 5, 8, 0.62)', fg: '#f8fafc', stroke: '#000000', glow: 'rgba(0,0,0,0.85)' },
+        horror_blood: { bg: null, fg: '#fef2f2', stroke: '#7f1d1d', glow: 'rgba(185, 28, 28, 0.75)' }
       };
       const st = styleMap[scene.textStyle] || styleMap.yellow_black;
 
@@ -1704,14 +2059,20 @@
           c.shadowColor = 'transparent';
         }
 
+        if (st.glow) {
+          c.shadowColor = st.glow;
+          c.shadowBlur = 20 * scale;
+          c.shadowOffsetY = 3 * scale;
+        }
         if (st.stroke) {
-          c.lineWidth = 10 * scale;
+          c.lineWidth = (scene.textStyle === 'horror_blood' ? 12 : 10) * scale;
           c.lineJoin = 'round';
           c.strokeStyle = st.stroke;
           c.strokeText(line, 0, yCursor);
         }
         c.fillStyle = st.fg;
         c.fillText(line, 0, yCursor);
+        c.shadowColor = 'transparent';
         yCursor += lineH;
       });
 
@@ -2033,7 +2394,8 @@
     // =========================================================================
     function saveProjectJson() {
       const payload = {
-        version: 1,
+        version: 2,
+        studioMode: state.studioMode,
         ctaEnabled: state.ctaEnabled,
         ctaText: state.ctaText,
         ctaTiming: state.ctaTiming,
@@ -2041,13 +2403,14 @@
         topBadgeEnabled: state.topBadgeEnabled,
         topBadgeText: state.topBadgeText,
         progressBarEnabled: state.progressBarEnabled,
-        synthBeatEnabled: state.synthBeatEnabled,
+        synthMode: state.synthMode,
         audioVolume: state.audioVolume,
         caption: document.getElementById('post-caption').value,
         scenes: state.scenes.map(s => ({
           role: s.role, duration: s.duration, text: s.text, subtext: s.subtext,
           textStyle: s.textStyle, textPos: s.textPos, fontSize: s.fontSize,
           motion: s.motion, fitMode: s.fitMode, filter: s.filter, transition: s.transition,
+          imageUrl: s.imageUrl || null, mediaName: s.mediaName || '',
           demoTheme: s.demoTheme
         }))
       };
@@ -2063,11 +2426,12 @@
       event.target.value = '';
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => {
+      reader.onload = async () => {
         try {
           const data = JSON.parse(reader.result);
           if (!Array.isArray(data.scenes) || !data.scenes.length) return;
           stopPlayback();
+          state.studioMode = data.studioMode || 'shop';
           state.ctaEnabled = data.ctaEnabled ?? true;
           state.ctaText = data.ctaText ?? state.ctaText;
           state.ctaTiming = data.ctaTiming ?? 'last_half';
@@ -2075,7 +2439,7 @@
           state.topBadgeEnabled = data.topBadgeEnabled ?? true;
           state.topBadgeText = data.topBadgeText ?? state.topBadgeText;
           state.progressBarEnabled = data.progressBarEnabled ?? true;
-          state.synthBeatEnabled = data.synthBeatEnabled ?? true;
+          state.synthMode = data.synthMode || (data.synthBeatEnabled === false ? 'off' : 'upbeat');
           state.audioVolume = data.audioVolume ?? 0.6;
           state.caption = data.caption ?? '';
           state.scenes = data.scenes.map(s => createDefaultScene(s));
@@ -2088,13 +2452,25 @@
           document.getElementById('badge-enabled').checked = state.topBadgeEnabled;
           document.getElementById('badge-text').value = state.topBadgeText;
           document.getElementById('progress-bar-enabled').checked = state.progressBarEnabled;
-          document.getElementById('toggle-synth-beat').checked = state.synthBeatEnabled;
+          const synthSel = document.getElementById('synth-sound-mode');
+          if (synthSel) synthSel.value = state.synthMode;
           document.getElementById('audio-volume').value = state.audioVolume;
           document.getElementById('audio-vol-val').textContent = Math.round(state.audioVolume * 100) + '%';
           document.getElementById('post-caption').value = state.caption;
 
           refreshUI();
           seekToTime(0);
+
+          await Promise.all(state.scenes.map(async sc => {
+            if (!sc.imageUrl) return;
+            try {
+              const img = await loadImageElement(sc.imageUrl);
+              sc.mediaType = 'image';
+              sc.mediaEl = img;
+            } catch (e) {}
+          }));
+          refreshUI();
+          renderCurrentFrame();
         } catch (e) {
           alert('ไม่สามารถอ่านไฟล์โปรเจกต์ได้ กรุณาตรวจสอบไฟล์ .json');
         }
@@ -2131,7 +2507,15 @@
 
     function renderSceneList() {
       const container = document.getElementById('scene-list');
-      const roleLabels = { HOOK: '🔥 HOOK', DEMO: '✨ DEMO', PROOF: '✅ PROOF', CTA: '🛒 CTA' };
+      const roleLabels = {
+        HOOK: '🔥 HOOK',
+        DEMO: '✨ DEMO',
+        PROOF: '✅ PROOF',
+        CTA: '🛒 CTA',
+        SETUP: '🕯️ SETUP',
+        TWIST: '😱 TWIST',
+        OUTRO: '🌙 OUTRO'
+      };
       container.innerHTML = state.scenes.map((sc, idx) => {
         const isActive = sc.id === state.activeSceneId;
         const firstLine = (sc.text || '(ไม่มีข้อความ)').split('\n')[0];
