@@ -116,9 +116,15 @@
       </button>
 
       <!-- Step 3: Result -->
-      <section id="easy-result" class="hidden bg-[var(--card)] border border-[var(--primary)]/60 rounded-2xl p-4 space-y-3">
-        <div class="text-base font-bold">③ คลิปพร้อมแล้ว! 🎉</div>
+      <section id="easy-result" class="hidden scroll-mt-20 bg-[var(--card)] border border-[var(--primary)]/60 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="text-base font-bold">③ คลิปพร้อมแล้ว! 🎉</div>
+          <span id="easy-time-text" class="text-xs font-mono tabular-nums text-[var(--muted-foreground)]">0.0 / 24.0 วิ</span>
+        </div>
         <div id="easy-stage-slot" class="flex justify-center"></div>
+        <div class="w-full h-1.5 rounded-full bg-[var(--content)] overflow-hidden">
+          <div id="easy-progress-fill" class="h-full bg-[var(--primary)] transition-all duration-100" style="width: 0%"></div>
+        </div>
 
         <div class="grid grid-cols-2 gap-2.5">
           <button id="easy-play-btn" type="button" onclick="togglePlayback()" class="h-12 rounded-xl border border-[var(--border)] bg-[var(--content)] text-sm font-bold cursor-pointer">
@@ -2945,10 +2951,11 @@
       c.fillText(th.emoji || '📦', 0, -42 * scale);
 
       const lines = (th.label || '').split('\n');
-      c.font = `700 ${Math.round(24 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
+      c.font = `700 ${Math.round(22 * scale)}px 'Prompt', 'Noto Sans Thai', sans-serif`;
       c.fillStyle = 'rgba(255,255,255,0.92)';
+      const maxTextW = cardW - 44 * scale;
       lines.forEach((ln, idx) => {
-        c.fillText(ln, 0, (78 + idx * 36) * scale);
+        c.fillText(ln, 0, (78 + idx * 34) * scale, maxTextW);
       });
       c.restore();
     }
@@ -3929,9 +3936,9 @@
       updateModeButtonsUI();
 
       const themes = [
-        { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🔥', label: 'SHOT 1 (0-8 วิ): HOOK & PROBLEM\nExtreme Close-up' },
-        { bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', emoji: '✨', label: 'SHOT 2 (8-16 วิ): DEMO & BENEFIT\nPOV / Hand-held Demo' },
-        { bg1: '#14532d', bg2: '#052e16', accent: '#34d399', emoji: '🛒', label: 'SHOT 3 (16-24 วิ): PROOF & CTA\nProduct Hero + CTA' }
+        { bg1: '#1e293b', bg2: '#0f172a', accent: '#f59e0b', emoji: '🔥', label: 'ช็อต 1 (0-8 วิ)\nแตะ "ช็อต 1" ใส่รูป/คลิป' },
+        { bg1: '#0c4a6e', bg2: '#082f49', accent: '#38bdf8', emoji: '✨', label: 'ช็อต 2 (8-16 วิ)\nแตะ "ช็อต 2" ใส่รูป/คลิป' },
+        { bg1: '#14532d', bg2: '#052e16', accent: '#34d399', emoji: '🛒', label: 'ช็อต 3 (16-24 วิ)\nแตะ "ช็อต 3" ใส่รูป/คลิป' }
       ];
       const styles = ['yellow_black', 'white_outline', 'lime_pop'];
       const positions = ['top', 'lower', 'top'];
@@ -3941,8 +3948,8 @@
       state.scenes = (pkg.shots || []).slice(0, 3).map((s, idx) => createDefaultScene({
         role: s.role || (idx === 0 ? 'HOOK' : idx === 1 ? 'DEMO' : 'CTA'),
         duration: 8.0,
-        text: s.subtitle || s.voice || '',
-        subtext: `${s.sfx || ''} • ${s.camera || ''}`.trim(),
+        text: (s.subtitle || s.voice || '').replace(/[\[\]]/g, ''),
+        subtext: '',
         ttsText: s.voice || '',
         sfx: s.sfx || '',
         aiPrompt: s.aiPrompt || '',
@@ -4093,6 +4100,9 @@
       document.getElementById('app').classList.toggle('hidden', easy);
       document.body.classList.toggle('easy-on', easy);
 
+      const sz = document.getElementById('toggle-safezone');
+      if (sz) sz.checked = !easy;
+
       const stage = document.getElementById('stage-wrapper');
       if (stage && !stageHome) stageHome = { parent: stage.parentNode, next: stage.nextSibling };
       if (stage) {
@@ -4183,7 +4193,13 @@
     setInterval(() => {
       const b = document.getElementById('easy-play-btn');
       if (b) b.textContent = state.isPlaying ? '⏸ หยุด' : '▶ เล่นดู';
-    }, 300);
+      const tt = document.getElementById('easy-time-text');
+      const pf = document.getElementById('easy-progress-fill');
+      const tot = state.scenes.reduce((a, s) => a + (s.duration || 0), 0) || 24;
+      const cur = Math.min(tot, Math.max(0, state.currentTime || 0));
+      if (tt) tt.textContent = `${cur.toFixed(1)} / ${tot.toFixed(1)} วิ`;
+      if (pf) pf.style.width = `${((cur / tot) * 100).toFixed(1)}%`;
+    }, 150);
 
     function initUiMode() {
       const savedKey = localStorage.getItem('tcs_gemini_key') || '';
