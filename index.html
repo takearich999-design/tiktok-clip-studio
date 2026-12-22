@@ -9,6 +9,9 @@
   <title>TikTok Shop Clip Studio — สตูดิโอทำคลิปปักตะกร้า 9:16</title>
   <meta name="description" content="โปรแกรมตัดต่อและประกอบคลิปสั้นแนวตั้ง 9:16 สำหรับขายของปักตะกร้า TikTok Shop พร้อม Safe Zone, ป้ายชี้ตะกร้า, ตรวจคำต้องห้าม และส่งออกวิดีโอได้ทันที" />
   <meta name="theme-color" content="#0b0f17" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./assets/icon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;700;800&family=Prompt:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -199,6 +202,12 @@
             class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer">
             <span id="compliance-dot" class="w-2 h-2 rounded-full bg-[var(--success)]"></span>
             <span id="compliance-label">ผ่านกฎ TikTok Shop</span>
+          </button>
+
+          <!-- Install as Standalone Desktop App (PWA) -->
+          <button id="btn-install-app" type="button" onclick="installStandaloneApp()" title="ติดตั้งเป็นโปรแกรมบนคอมพิวเตอร์ (เปิดใช้งานแบบหน้าต่างเดี่ยว)"
+            class="hidden items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-lg border border-emerald-500/60 bg-emerald-500/15 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition cursor-pointer">
+            <span>📲</span><span class="hidden sm:inline">ติดตั้งเป็นแอป</span>
           </button>
 
           <!-- Back to Easy Mode -->
@@ -4346,6 +4355,33 @@
     restoreAutosaveIfAvailable();
     pushUndoSnapshot();
     initUiMode();
+
+    // ==================== STANDALONE DESKTOP APP (PWA + SW) ====================
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('btn-install-app');
+      if (btn) {
+        btn.classList.remove('hidden');
+        btn.classList.add('inline-flex');
+      }
+    });
+
+    async function installStandaloneApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const res = await deferredInstallPrompt.userChoice;
+      if (res?.outcome === 'accepted') {
+        const btn = document.getElementById('btn-install-app');
+        if (btn) btn.classList.add('hidden');
+      }
+      deferredInstallPrompt = null;
+    }
+
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
   </script>
 
   <!-- Shopee Affiliate 4-Part Package Modal -->
