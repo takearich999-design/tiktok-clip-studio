@@ -193,6 +193,18 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Autosave Status -->
+          <span id="autosave-indicator" class="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] text-[var(--muted-foreground)] bg-[var(--content)] border border-[var(--border)]">
+            <span class="w-1.5 h-1.5 rounded-full bg-[var(--success)]"></span>
+            <span id="autosave-text">บันทึกอัตโนมัติ</span>
+          </span>
+
+          <!-- Undo Button -->
+          <button id="btn-undo" type="button" onclick="undoLastAction()" disabled title="ย้อนกลับ (Ctrl+Z)"
+            class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            <span>↩</span><span class="hidden xl:inline">ย้อนกลับ</span>
+          </button>
+
           <!-- Compliance Status Pill -->
           <button id="btn-compliance-pill" type="button" onclick="openComplianceJump()"
             class="px-2.5 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium flex items-center gap-1.5 hover:opacity-90 transition cursor-pointer">
@@ -383,7 +395,7 @@
         </div>
 
         <!-- Stage Wrapper (adapts dynamically between 9:16 and 16:9) -->
-        <div id="stage-wrapper" class="relative w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200">
+        <div id="stage-wrapper" class="relative w-full max-w-[240px] sm:max-w-[320px] lg:w-auto lg:h-[min(56vh,520px)] lg:max-w-[320px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200">
           <canvas id="preview-canvas" width="720" height="1280" class="w-full h-full block"></canvas>
 
           <!-- Exporting Overlay -->
@@ -401,7 +413,7 @@
         </div>
 
         <!-- Playback & Scrubber Bar -->
-        <div class="w-full max-w-[520px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2.5">
+        <div class="w-full max-w-[520px] bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
           <div class="flex items-center gap-2">
             <button id="btn-play-toggle" type="button" onclick="togglePlayback()"
               class="px-3.5 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold min-w-[84px] hover:opacity-90 transition cursor-pointer">
@@ -417,6 +429,10 @@
 
           <!-- Visual Scene Timeline Strip -->
           <div id="timeline-bars" class="flex w-full h-6 rounded-lg overflow-hidden border border-[var(--border)] bg-[var(--content)] gap-0.5 p-0.5"></div>
+          <div class="hidden sm:flex items-center justify-between text-[10px] text-[var(--muted-foreground)] px-0.5">
+            <span>คีย์ลัด: <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">Space</kbd> เล่น/หยุด • <kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">←</kbd>/<kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">→</kbd> เปลี่ยนฉาก</span>
+            <span><kbd class="px-1 py-0.5 rounded bg-[var(--content)] border border-[var(--border)] font-mono">Ctrl+Z</kbd> ย้อนกลับ</span>
+          </div>
         </div>
 
         <!-- Export Settings & Result Box -->
@@ -1367,7 +1383,7 @@
       if (wrap) {
         wrap.className = isWide
           ? 'relative w-full max-w-[520px] aspect-[16/9] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200'
-          : 'relative w-full max-w-[240px] sm:max-w-[340px] lg:max-w-[360px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200';
+          : 'relative w-full max-w-[240px] sm:max-w-[320px] lg:w-auto lg:h-[min(56vh,520px)] lg:max-w-[320px] aspect-[9/16] rounded-2xl overflow-hidden border border-[var(--border)] stage-shadow bg-black transition-all duration-200';
       }
 
       const b9 = document.getElementById('ar-btn-9x16');
@@ -4211,7 +4227,193 @@
       setUiMode(mode);
     }
 
+    // ==================== PRO UX: UNDO, AUTO-SAVE & KEYBOARD SHORTCUTS ====================
+    const AUTOSAVE_KEY = 'tcs_autosave_v1';
+    const undoStack = [];
+    let isRestoringUndo = false;
+    let autosaveTimer = null;
+    let lastSnapshotHash = '';
+
+    function serializeStudioState(includeHeavyUrls = true) {
+      return {
+        version: 2,
+        studioMode: state.studioMode,
+        ctaEnabled: state.ctaEnabled,
+        ctaText: state.ctaText,
+        ctaTiming: state.ctaTiming,
+        ctaTheme: state.ctaTheme,
+        topBadgeEnabled: state.topBadgeEnabled,
+        topBadgeText: state.topBadgeText,
+        progressBarEnabled: state.progressBarEnabled,
+        synthMode: state.synthMode,
+        audioVolume: state.audioVolume,
+        aspectRatio: state.aspectRatio,
+        activeSceneId: state.activeSceneId,
+        caption: document.getElementById('post-caption')?.value || '',
+        scenes: state.scenes.map(s => {
+          const url = s.imageUrl || null;
+          const safeUrl = (!includeHeavyUrls && url && (url.startsWith('blob:') || (url.startsWith('data:') && url.length > 150000)))
+            ? null
+            : url;
+          return {
+            id: s.id, role: s.role, speaker: s.speaker || '', speakerColor: s.speakerColor || '#facc15',
+            duration: s.duration, text: s.text, subtext: s.subtext,
+            textStyle: s.textStyle, textPos: s.textPos, fontSize: s.fontSize,
+            motion: s.motion, fitMode: s.fitMode, filter: s.filter, transition: s.transition,
+            imageUrl: safeUrl, mediaName: s.mediaName || '', demoTheme: s.demoTheme
+          };
+        })
+      };
+    }
+
+    function updateUndoButton() {
+      const btn = document.getElementById('btn-undo');
+      if (btn) btn.disabled = undoStack.length <= 1;
+    }
+
+    function pushUndoSnapshot() {
+      if (isRestoringUndo || !Array.isArray(state.scenes) || !state.scenes.length) return;
+      try {
+        const snap = serializeStudioState(true);
+        const raw = JSON.stringify(snap);
+        if (raw === lastSnapshotHash) return;
+        lastSnapshotHash = raw;
+        undoStack.push(snap);
+        if (undoStack.length > 25) undoStack.shift();
+        updateUndoButton();
+      } catch (_) {}
+    }
+
+    function applyStudioSnapshot(snap) {
+      if (!snap || !Array.isArray(snap.scenes) || !snap.scenes.length) return;
+      isRestoringUndo = true;
+      try {
+        const prevById = new Map(state.scenes.map(s => [s.id, s]));
+        state.studioMode = snap.studioMode || state.studioMode;
+        state.ctaEnabled = snap.ctaEnabled ?? state.ctaEnabled;
+        state.ctaText = snap.ctaText ?? state.ctaText;
+        state.ctaTiming = snap.ctaTiming ?? state.ctaTiming;
+        state.ctaTheme = snap.ctaTheme ?? state.ctaTheme;
+        state.topBadgeEnabled = snap.topBadgeEnabled ?? state.topBadgeEnabled;
+        state.topBadgeText = snap.topBadgeText ?? state.topBadgeText;
+        state.progressBarEnabled = snap.progressBarEnabled ?? state.progressBarEnabled;
+        state.synthMode = snap.synthMode ?? state.synthMode;
+        state.audioVolume = snap.audioVolume ?? state.audioVolume;
+
+        state.scenes = snap.scenes.map(s => {
+          const old = prevById.get(s.id);
+          return {
+            ...s,
+            mediaType: old?.mediaType || (s.imageUrl ? 'image' : 'none'),
+            mediaEl: old?.mediaEl || null,
+            voiceAudioUrl: old?.voiceAudioUrl || null
+          };
+        });
+        state.activeSceneId = snap.activeSceneId || state.scenes[0]?.id;
+        if (typeof snap.caption === 'string') {
+          const capEl = document.getElementById('post-caption');
+          if (capEl) capEl.value = snap.caption;
+        }
+        if (snap.aspectRatio && snap.aspectRatio !== state.aspectRatio) {
+          setAspectRatio(snap.aspectRatio);
+        }
+        renderSceneList();
+        syncEditorFromActiveScene();
+        updateCompliance();
+        renderCurrentFrame();
+      } finally {
+        isRestoringUndo = false;
+      }
+    }
+
+    function undoLastAction() {
+      if (undoStack.length <= 1) return;
+      undoStack.pop(); // remove current state
+      const prev = undoStack[undoStack.length - 1];
+      if (prev) {
+        lastSnapshotHash = JSON.stringify(prev);
+        applyStudioSnapshot(prev);
+        scheduleAutosave();
+      }
+      updateUndoButton();
+    }
+
+    function scheduleAutosave() {
+      clearTimeout(autosaveTimer);
+      autosaveTimer = setTimeout(() => {
+        try {
+          const payload = serializeStudioState(false);
+          localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(payload));
+          const t = new Date();
+          const hh = String(t.getHours()).padStart(2, '0');
+          const mm = String(t.getMinutes()).padStart(2, '0');
+          const el = document.getElementById('autosave-text');
+          if (el) el.textContent = `บันทึกอัตโนมัติ ${hh}:${mm}`;
+        } catch (_) {}
+      }, 800);
+    }
+
+    function restoreAutosaveIfAvailable() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') || params.get('preset')) return;
+      try {
+        const raw = localStorage.getItem(AUTOSAVE_KEY);
+        if (!raw) return;
+        const snap = JSON.parse(raw);
+        if (snap && Array.isArray(snap.scenes) && snap.scenes.length) {
+          applyStudioSnapshot(snap);
+        }
+      } catch (_) {}
+    }
+
+    // Wrap renderSceneList & renderCurrentFrame hooks cleanly for undo/autosave
+    const _origRenderSceneList = renderSceneList;
+    renderSceneList = function(...args) {
+      const res = _origRenderSceneList.apply(this, args);
+      if (!isRestoringUndo) {
+        pushUndoSnapshot();
+        scheduleAutosave();
+      }
+      return res;
+    };
+
+    document.getElementById('app')?.addEventListener('change', () => {
+      if (!isRestoringUndo) {
+        pushUndoSnapshot();
+        scheduleAutosave();
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const tag = (document.activeElement?.tagName || '').toUpperCase();
+      const isTyping = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || document.activeElement?.isContentEditable;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !isTyping) {
+        e.preventDefault();
+        undoLastAction();
+        return;
+      }
+      if (isTyping) return;
+
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayback();
+      } else if (e.code === 'ArrowRight' || e.code === 'ArrowLeft') {
+        if (!Array.isArray(state.scenes) || !state.scenes.length) return;
+        e.preventDefault();
+        const idx = state.scenes.findIndex(s => s.id === state.activeSceneId);
+        const nextIdx = e.code === 'ArrowRight'
+          ? Math.min(state.scenes.length - 1, (idx < 0 ? 0 : idx + 1))
+          : Math.max(0, (idx < 0 ? 0 : idx - 1));
+        if (state.scenes[nextIdx]) {
+          selectScene(state.scenes[nextIdx].id);
+        }
+      }
+    });
+
     init();
+    restoreAutosaveIfAvailable();
+    pushUndoSnapshot();
     initUiMode();
   </script>
 
