@@ -172,24 +172,13 @@
           </div>
           <div class="min-w-0">
             <h1 class="text-sm sm:text-base font-bold leading-tight truncate">TikTok Clip Studio</h1>
-            <p class="text-xs text-[var(--muted-foreground)] truncate">โหมดปักตะกร้า TikTok Shop • โหมดเรื่องหลอน 60 วิ AI</p>
+            <p class="text-xs text-[var(--muted-foreground)] truncate">ทำคลิปขายของปักตะกร้า TikTok Shop • 9:16 พร้อมลงขาย</p>
           </div>
         </div>
 
-        <!-- Studio Mode Switcher (3-in-1) -->
-        <div class="flex items-center p-0.5 rounded-lg bg-[var(--content)] border border-[var(--border)]">
-          <button id="mode-btn-shop" type="button" onclick="switchStudioMode('shop')"
-            class="px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer transition">
-            🛒 ปักตะกร้า
-          </button>
-          <button id="mode-btn-horror" type="button" onclick="switchStudioMode('horror')"
-            class="px-2.5 py-1 rounded-md text-xs font-semibold text-[var(--muted-foreground)] cursor-pointer transition">
-            👻 หลอน 60 วิ
-          </button>
-          <button id="mode-btn-drama" type="button" onclick="switchStudioMode('drama')"
-            class="px-2.5 py-1 rounded-md text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer transition">
-            🎭 ละครซีรีส์ (นายจ๋อง)
-          </button>
+        <!-- Studio Mode Badge (Shop Only) -->
+        <div class="hidden sm:flex items-center gap-1.5 px-3 py-1 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold text-[var(--primary)]">
+          <span>🛒</span><span>โหมดขายของปักตะกร้า</span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
@@ -285,9 +274,9 @@
               <h2 class="text-xs font-bold uppercase tracking-wide">ลำดับฉาก (Storyboard)</h2>
               <p class="text-xs text-[var(--muted-foreground)]"><span id="scene-count">0</span> ฉาก • รวม <span id="total-duration-text" class="font-mono tabular-nums font-semibold text-[var(--foreground)]">0.0</span> วิ</p>
             </div>
-            <button type="button" onclick="switchStudioMode('drama')"
-              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="โหลดละครซีรีส์ หอพักลุงมั่น EP.1">
-              🎭 โหลด EP.1
+            <button type="button" onclick="loadTemplatePreset('dog_treats')"
+              class="px-2 py-1 rounded-md border border-[var(--border)] bg-[var(--content)] text-xs hover:opacity-90 cursor-pointer" title="โหลดตัวอย่างคลิปขายของ">
+              🛒 ตัวอย่างขายของ
             </button>
           </div>
 
@@ -297,24 +286,14 @@
         <!-- Script-to-Scenes Quick Importer -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-bold uppercase tracking-wide">✍️ วางบทสนทนา/สคริปต์ ➔ แบ่งฉากอัตโนมัติ</h2>
+            <h2 class="text-xs font-bold uppercase tracking-wide">✍️ วางสคริปต์ขายของ ➔ แบ่งฉากอัตโนมัติ</h2>
           </div>
-          <textarea id="quick-script-input" rows="4" placeholder="รองรับบทพูดแยกตัวละคร (บรรทัดละ 1 ฉาก):&#10;ตูน: ห้อง 302 เดือนละ 900 จริงดิลุง?!&#10;ลุงมั่น: จริงครับ แต่ห้ามเปิดดูใต้เตียงนะ&#10;พี่แหวว: รองเท้าใครวางเบี้ยว..."
+          <textarea id="quick-script-input" rows="3" placeholder="พิมพ์หรือวางบทพูดทีละบรรทัด (1 บรรทัด = 1 ฉาก):&#10;เบื่อไหมพัดลมไม่เย็น?&#10;ตัวนี้ลมแรง เย็นฉ่ำ พกพาง่าย&#10;แบตอึดทั้งวัน ชาร์จ USB ได้&#10;กดตะกร้าซ้ายล่างได้เลย!"
             class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
-          <div class="grid grid-cols-3 gap-1">
-            <button type="button" onclick="importScriptToScenes('drama')"
-              class="px-2 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
-              🎭 ละครซีรีส์
-            </button>
-            <button type="button" onclick="importScriptToScenes('horror')"
-              class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
-              👻 หลอน 60 วิ
-            </button>
-            <button type="button" onclick="importScriptToScenes('shop')"
-              class="px-2 py-1.5 rounded-lg border border-[var(--border)] bg-[var(--content)] text-xs font-medium hover:opacity-90 cursor-pointer">
-              🛒 ขายของ
-            </button>
-          </div>
+          <button type="button" onclick="importScriptToScenes('shop')"
+            class="w-full px-3 py-2 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 cursor-pointer">
+            ✨ แบ่งฉากขายของอัตโนมัติ
+          </button>
         </div>
 
         <!-- Shopee Affiliate 8s x 3 Generator (from shopee-affiliate-clip skill) -->
@@ -342,25 +321,13 @@
           <div id="shopee-gen-status" class="hidden text-[11px] text-[var(--muted-foreground)]"></div>
         </div>
 
-        <!-- Quick Niche Templates -->
+        <!-- Quick Niche Templates (Shop Only) -->
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 space-y-2">
-          <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปพร้อมใช้ (1 คลิก)</h2>
+          <h2 class="text-xs font-bold uppercase tracking-wide">สูตรชุดคลิปขายของพร้อมใช้ (1 คลิก)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-1.5">
             <button type="button" onclick="loadTemplatePreset('shopee_affiliate')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)]/60 bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
               <div class="text-xs font-semibold">🛍️ Shopee Affiliate สายเนียน (24 วิ • 8s × 3)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ฮุก 3 วิแรก ➔ Demo ใช้งานจริง ➔ ปักตะกร้า + AI Video Prompts</div>
-            </button>
-            <button type="button" onclick="switchStudioMode('drama')" class="text-left px-3 py-2 rounded-lg border border-[var(--primary)] bg-[var(--content)] hover:opacity-90 transition cursor-pointer">
-              <div class="text-xs font-semibold">🎭 หอพักลุงมั่น 900 บาท EP.1 (สไตล์นายจ๋อง!)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">ละครผี-ตลกร้าย 2D แยกสีตัวละคร + จอสั่น + Cliffhanger</div>
-            </button>
-            <button type="button" onclick="switchStudioMode('horror')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">👻 EP.01 เสียงเคาะประตูตี 3 (58 วิ • 35mm)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">เรื่องเล่าหลอนฟิล์มมืด + ภาพจริง 6 ฉาก + ฟ้าผ่า</div>
-            </button>
-            <button type="button" onclick="loadTemplatePreset('horror_ep02')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
-              <div class="text-xs font-semibold">🏚️ EP.02 หอพักเก่าห้องหมายเลข 4 กทม. (56 วิ)</div>
-              <div class="text-xs text-[var(--muted-foreground)]">เสียงเดินบนฝ้าชั้นบนสุด + หักมุมช่องเซอร์วิส</div>
             </button>
             <button type="button" onclick="loadTemplatePreset('dog_treats')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
               <div class="text-xs font-semibold">🐶 ขนม/ของใช้สัตว์เลี้ยง (15 วิ • ปักตะกร้า)</div>
@@ -369,6 +336,10 @@
             <button type="button" onclick="loadTemplatePreset('home_gadget')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
               <div class="text-xs font-semibold">🏠 ของใช้แก้ปัญหาในบ้าน (16 วิ • ปักตะกร้า)</div>
               <div class="text-xs text-[var(--muted-foreground)]">ขยี้ปัญหา ➔ ใช้จริงเปรียบเทียบ ➔ กดตะกร้า</div>
+            </button>
+            <button type="button" onclick="loadTemplatePreset('food_snack')" class="text-left px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--content)] hover:border-[var(--primary)] transition cursor-pointer">
+              <div class="text-xs font-semibold">🍪 ของกิน/ขนมอร่อย (14 วิ • ปักตะกร้า)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">ซูมความกรอบน่ากิน ➔ รีวิวรสชาติ ➔ ชี้ตะกร้า</div>
             </button>
           </div>
         </div>
@@ -538,35 +509,15 @@
             </label>
           </div>
 
-          <!-- Character Speaker & Color (Drama / นายจ๋อง Style) -->
-          <div class="p-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-semibold">🎭 ตัวละครที่พูด (แยกสีซับแบบละครซีรีส์)</span>
-              <input id="ed-speaker-color" type="color" value="#facc15" oninput="updateActiveScene('speakerColor', this.value)"
-                class="w-6 h-5 rounded border border-[var(--border)] bg-transparent cursor-pointer" title="เลือกสีประจำตัวละคร" />
-            </div>
-            <div class="flex gap-1.5">
-              <input id="ed-speaker" type="text" oninput="updateActiveScene('speaker', this.value)" placeholder="ชื่อตัวละคร เช่น ตูน, ลุงมั่น, พี่แหวว (เว้นว่างได้)"
-                class="flex-1 min-w-0 px-2.5 py-1 rounded-md bg-[var(--card)] border border-[var(--border)] text-xs" />
-            </div>
-            <div class="flex flex-wrap gap-1">
-              <button type="button" onclick="applySpeakerPreset('ตูน', '#facc15')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟨 ตูน</button>
-              <button type="button" onclick="applySpeakerPreset('ลุงมั่น', '#38bdf8')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟦 ลุงมั่น</button>
-              <button type="button" onclick="applySpeakerPreset('พี่แหวว', '#fb7185')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">🟥 พี่แหวว</button>
-              <button type="button" onclick="applySpeakerPreset('ผู้บรรยาย', '#e2e8f0')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs cursor-pointer hover:opacity-80">⬜ ผู้บรรยาย</button>
-              <button type="button" onclick="applySpeakerPreset('', '#facc15')" class="px-2 py-0.5 rounded bg-[var(--card)] border border-[var(--border)] text-xs text-[var(--muted-foreground)] cursor-pointer hover:opacity-80">ซ่อนชื่อ</button>
-            </div>
-          </div>
-
           <!-- Hook / Subtitle Text -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
               <label for="ed-text" class="text-xs font-semibold">บทพูด / ข้อความพาดหัวบนจอ</label>
               <span class="text-xs text-[var(--muted-foreground)]">เว้นบรรทัดได้ (Enter)</span>
             </div>
-            <textarea id="ed-text" rows="2" oninput="updateActiveScene('text', this.value)" placeholder="พิมพ์บทพูดหรือข้อความดึงดูดสายตา..."
+            <textarea id="ed-text" rows="2" oninput="updateActiveScene('text', this.value)" placeholder="พิมพ์ข้อความขายของดึงดูดสายตา..."
               class="w-full px-2.5 py-2 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs leading-relaxed resize-y"></textarea>
-            <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรอง / เสียงเอฟเฟกต์ (ไม่บังคับ) เช่น (เสียงประตูเอี๊ยด...)"
+            <input id="ed-subtext" type="text" oninput="updateActiveScene('subtext', this.value)" placeholder="ข้อความรอง / จุดเด่นสั้นๆ (ไม่บังคับ) เช่น แค่แกะซองก็วิ่งมารอแล้ว"
               class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs" />
 
             <!-- Per-Scene Voiceover Quick Bar -->
@@ -592,14 +543,11 @@
             <label class="text-xs space-y-1">
               <span class="text-[var(--muted-foreground)]">สไตล์ป้ายข้อความ</span>
               <select id="ed-text-style" onchange="updateActiveScene('textStyle', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
-                <option value="drama_dialogue">🎭 ซับละครแยกตัวละคร (สไตล์นายจ๋อง)</option>
                 <option value="yellow_black">🟨 ป้ายเหลือง-ตัวดำ (ไวรัล)</option>
                 <option value="red_white">🟥 ป้ายแดง-ตัวขาว (เร่งด่วน)</option>
                 <option value="white_outline">⬜ ตัวขาวขอบดำ (คลีน)</option>
                 <option value="glass_dark">⬛ แถบกระจกดำ (พรีเมียม)</option>
                 <option value="lime_pop">🟩 ป้ายเขียวมิ้นต์-ดำ (สดใส)</option>
-                <option value="horror_cinema">👻 ซับหนังผีโรงภาพยนตร์ (ขาวเงาเข้ม)</option>
-                <option value="horror_blood">🩸 พาดหัวหลอน (ขาวขอบแดงเลือดหมู)</option>
               </select>
             </label>
             <label class="text-xs space-y-1">
@@ -624,7 +572,6 @@
                 <option value="zoom_out">🔎 ซูมออกเปิดมุมกว้าง</option>
                 <option value="pan_right">➡ เลื่อนภาพซ้ายไปขวา</option>
                 <option value="punch">⚡ กระตุกซูมเปิดฉาก (Punch)</option>
-                <option value="shake">💥 จอสั่นตกใจ (Camera Shake)</option>
                 <option value="static">⏸ ภาพนิ่ง</option>
               </select>
             </label>
@@ -645,8 +592,6 @@
                 <option value="vibrant">สีสดใส (สินค้าเด่น)</option>
                 <option value="warm">โทนอุ่นละมุน (อาหาร/ขนม)</option>
                 <option value="crisp">คมชัดคอนทราสต์สูง</option>
-                <option value="horror_film">🎞️ ฟิล์มมืดหลอน 35mm + เกรน</option>
-                <option value="horror_thunder">⚡ ฟิล์มมืดหลอน + แฟลชฟ้าผ่า</option>
               </select>
             </label>
           </div>
@@ -813,7 +758,6 @@
               <span class="text-[var(--muted-foreground)]">โหมดเสียงสังเคราะห์อัตโนมัติ (ไม่มีลิขสิทธิ์ 100%)</span>
               <select id="synth-sound-mode" onchange="updateGlobal('synthMode', this.value)" class="w-full px-2.5 py-1.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs">
                 <option value="upbeat">🎶 บีตสนุกขายของ (TikTok Shop)</option>
-                <option value="horror_drone">👻 บรรยากาศหลอน + เสียงหัวใจเต้นตุบๆ (Horror 60s)</option>
                 <option value="off">🔇 ปิดเสียงสังเคราะห์</option>
               </select>
             </label>
@@ -856,21 +800,21 @@
     // STATE & DATA MODEL
     // =========================================================================
     const state = {
-      studioMode: 'drama',
+      studioMode: 'shop',
       aspectRatio: '9:16',
       scenes: [],
       activeSceneId: null,
       currentTime: 0,
       isPlaying: false,
       isExporting: false,
-      ctaEnabled: false,
+      ctaEnabled: true,
       ctaText: 'พิกัดของแท้ กดตะกร้าซ้ายล่างเลย 👇',
       ctaTiming: 'last_half',
       ctaTheme: 'tiktok_yellow',
       topBadgeEnabled: true,
-      topBadgeText: 'หอพักลุงมั่น 900 บาท • EP.1',
+      topBadgeText: 'รีวิวใช้จริง • ส่งไวจากไทย',
       progressBarEnabled: true,
-      synthMode: 'horror_drone',
+      synthMode: 'upbeat',
       ttsEnabled: true,
       ttsVoiceURI: '',
       ttsRate: 1.0,
@@ -1345,32 +1289,19 @@
       detectCodecSupport();
       setupDropzone();
       initThaiTtsVoices();
-      const params = new URLSearchParams(window.location.search);
-      const qMode = params.get('mode');
-      const initialMode = (qMode === 'shop' || qMode === 'horror' || qMode === 'drama') ? qMode : 'drama';
+      const initialMode = 'shop';
       switchStudioMode(initialMode);
       window.addEventListener('themechange', () => renderCurrentFrame());
     }
 
     function updateModeButtonsUI() {
-      ['shop', 'horror', 'drama'].forEach(m => {
-        const btn = document.getElementById('mode-btn-' + m);
-        if (!btn) return;
-        const active = state.studioMode === m;
-        btn.className = `px-2.5 py-1 rounded-md text-xs font-semibold cursor-pointer transition ${active ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}`;
-      });
+      // Shop-only studio
     }
 
     function switchStudioMode(mode) {
-      state.studioMode = (mode === 'horror' || mode === 'drama') ? mode : 'shop';
+      state.studioMode = 'shop';
       updateModeButtonsUI();
-      if (state.studioMode === 'drama') {
-        loadTemplatePreset('drama_ep01');
-      } else if (state.studioMode === 'horror') {
-        loadTemplatePreset('horror_ep01');
-      } else {
-        loadTemplatePreset('dog_treats');
-      }
+      loadTemplatePreset('dog_treats');
     }
 
     function setAspectRatio(ratio) {
@@ -4360,7 +4291,7 @@
         const raw = localStorage.getItem(AUTOSAVE_KEY);
         if (!raw) return;
         const snap = JSON.parse(raw);
-        if (snap && Array.isArray(snap.scenes) && snap.scenes.length) {
+        if (snap && snap.studioMode === 'shop' && Array.isArray(snap.scenes) && snap.scenes.length) {
           applyStudioSnapshot(snap);
         }
       } catch (_) {}
